@@ -27,18 +27,23 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
+#ifdef _WIN32
+#include "sim_flash_windows.h"
+#else
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <sys/syscall.h>
 #include <fcntl.h>
 #include <unistd.h>
 #include <errno.h>
+#endif /* _WIN32 */
 
  /* Compile the temporary executable fallback only for simulator
   * configurations that normally use memfd_create(). Availability
   * of memfd_create() is determined at runtime using ENOSYS.
   */
-#if !defined(__APPLE__) && !defined(WOLFBOOT_ELF_FLASH_SCATTER)
+#if !defined(_WIN32) && !defined(__APPLE__) && \
+    !defined(WOLFBOOT_ELF_FLASH_SCATTER)
 #include <sys/wait.h>
 #endif
 
@@ -51,6 +56,13 @@
 #include "wolfboot/wolfboot.h"
 #include "target.h"
 #include "printf.h"
+
+#if defined(_WIN32) && (defined(HAVE_FIPS) || defined(DUALBANK_SWAP) || \
+    defined(WOLFBOOT_ELF_FLASH_SCATTER) || \
+    defined(WOLFBOOT_ENABLE_WOLFHSM_CLIENT) || \
+    defined(WOLFBOOT_ENABLE_WOLFHSM_SERVER))
+#error "This Windows simulator increment does not support FIPS, dual-bank, ELF scatter or wolfHSM"
+#endif
 
 #ifdef WOLFBOOT_ELF_FLASH_SCATTER
 #include "elf.h"
@@ -160,7 +172,9 @@ int wolfBoot_fips_seed(unsigned char* output, unsigned int sz)
 
 /* Global pointer to the internal and external flash base */
 uint8_t *sim_ram_base;
+#if !defined(_WIN32) || defined(EXT_FLASH)
 static uint8_t *flash_base;
+#endif
 
 int forceEmergency = 0;
 uint32_t erasefail_address = 0xFFFFFFFF;
@@ -184,6 +198,7 @@ uint32_t hal_sim_get_dualbank_state(void);
 char **main_argv;
 int main_argc;
 
+#ifndef _WIN32
 static int sim_memfd_create(const char *name, unsigned int flags)
 {
 #if defined(__linux__) && defined(SYS_memfd_create)
@@ -195,6 +210,7 @@ static int sim_memfd_create(const char *name, unsigned int flags)
     return -1;
 #endif
 }
+#endif /* !_WIN32 */
 
 #ifdef WOLFBOOT_ENABLE_WOLFHSM_CLIENT
 
@@ -330,6 +346,69 @@ int hal_hsm_server_cleanup(void);
 
 #endif /* WOLFBOOT_ENABLE_WOLFHSM_SERVER*/
 
+#ifdef _WIN32
+static struct sim_flash_mapping internal_flash;
+#ifdef EXT_FLASH
+static struct sim_flash_mapping external_flash;
+#endif
+
+static void sim_flash_cleanup(void)
+{
+#ifdef EXT_FLASH
+    sim_flash_unmap(&external_flash);
+#endif
+    sim_flash_unmap(&internal_flash);
+}
+
+static void sim_flash_sync(const struct sim_flash_mapping *flash)
+{
+    if (sim_flash_flush(flash) != 0)
+        exit(1);
+}
+
+static int sim_internal_contains(uintptr_t address, size_t length)
+{
+    uintptr_t base = (uintptr_t)internal_flash.base;
+
+    if (address < base)
+        return 0;
+    return sim_flash_contains(&internal_flash, address - base, length);
+}
+
+static int sim_flash_geometry_valid(void)
+{
+#if defined(EXT_FLASH) && defined(PART_BOOT_EXT)
+    if (!sim_flash_contains(&external_flash, WOLFBOOT_PARTITION_BOOT_ADDRESS,
+            WOLFBOOT_PARTITION_SIZE))
+        return 0;
+#else
+    if (!sim_internal_contains(WOLFBOOT_PARTITION_BOOT_ADDRESS,
+            WOLFBOOT_PARTITION_SIZE))
+        return 0;
+#endif
+#if defined(EXT_FLASH) && defined(PART_UPDATE_EXT)
+    if (!sim_flash_contains(&external_flash, WOLFBOOT_PARTITION_UPDATE_ADDRESS,
+            WOLFBOOT_PARTITION_UPDATE_SIZE))
+        return 0;
+#else
+    if (!sim_internal_contains(WOLFBOOT_PARTITION_UPDATE_ADDRESS,
+            WOLFBOOT_PARTITION_UPDATE_SIZE))
+        return 0;
+#endif
+#ifndef DISABLE_BACKUP
+#if defined(EXT_FLASH) && defined(PART_SWAP_EXT)
+    if (!sim_flash_contains(&external_flash, WOLFBOOT_PARTITION_SWAP_ADDRESS,
+            WOLFBOOT_SECTOR_SIZE))
+        return 0;
+#else
+    if (!sim_internal_contains(WOLFBOOT_PARTITION_SWAP_ADDRESS,
+            WOLFBOOT_SECTOR_SIZE))
+        return 0;
+#endif
+#endif
+    return 1;
+}
+#else
 static int mmap_file(const char *path, uint8_t *address, uint8_t** ret_address)
 {
     struct stat st = { 0 };
@@ -364,6 +443,7 @@ static int mmap_file(const char *path, uint8_t *address, uint8_t** ret_address)
     close(fd);
     return 0;
 }
+#endif /* _WIN32 */
 
 #ifdef DUALBANK_SWAP
 static void sim_dualbank_register_store(void)
@@ -424,6 +504,9 @@ void hal_flash_unlock(void)
 void hal_flash_lock(void)
 {
     flashLocked = 1;
+#ifdef _WIN32
+    sim_flash_sync(&internal_flash);
+#endif
 }
 
 #ifdef DUALBANK_SWAP
@@ -468,7 +551,13 @@ void hal_flash_dualbank_swap(void)
 
 void hal_prepare_boot(void)
 {
-    /* no op */
+    /* no op on POSIX */
+#ifdef _WIN32
+    sim_flash_sync(&internal_flash);
+#ifdef EXT_FLASH
+    sim_flash_sync(&external_flash);
+#endif
+#endif
 }
 
 #ifdef NVM_FLASH_ECC
@@ -510,6 +599,10 @@ static int sim_ecc_check_erase(uintptr_t address, int len)
 int hal_flash_write(uintptr_t address, const uint8_t *data, int len)
 {
     int i;
+#ifdef _WIN32
+    if (len < 0 || !sim_internal_contains(address, (size_t)len))
+        return -1;
+#endif
     if (flashLocked == 1) {
         wolfBoot_printf("FLASH IS BEING WRITTEN TO WHILE LOCKED\n");
         return -1;
@@ -547,6 +640,10 @@ int hal_flash_write(uintptr_t address, const uint8_t *data, int len)
 
 int hal_flash_erase(uintptr_t address, int len)
 {
+#ifdef _WIN32
+    if (len < 0 || !sim_internal_contains(address, (size_t)len))
+        return -1;
+#endif
     if (flashLocked == 1) {
         wolfBoot_printf("FLASH IS BEING ERASED WHILE LOCKED\n");
         return -1;
@@ -561,6 +658,9 @@ int hal_flash_erase(uintptr_t address, int len)
         wolfBoot_printf( "POWER FAILURE\n");
         /* Corrupt page */
         memset((void*)address, 0xEE, len);
+#ifdef _WIN32
+        sim_flash_sync(&internal_flash);
+#endif
         exit(0);
     }
     memset((void*)address, FLASH_BYTE_ERASED, len);
@@ -569,8 +669,28 @@ int hal_flash_erase(uintptr_t address, int len)
 
 void hal_init(void)
 {
-    int ret;
     int i;
+#ifdef _WIN32
+    if (atexit(sim_flash_cleanup) != 0)
+        exit(1);
+    if (sim_flash_map(&internal_flash, L"./internal_flash.dd") != 0)
+        exit(1);
+    sim_ram_base = internal_flash.base;
+    wolfBoot_printf("Simulator assigned %s to base %p\n",
+        INTERNAL_FLASH_FILE, (void *)sim_ram_base);
+#ifdef EXT_FLASH
+    if (sim_flash_map(&external_flash, L"./external_flash.dd") != 0)
+        exit(1);
+    flash_base = external_flash.base;
+    wolfBoot_printf("Simulator assigned %s to base %p\n",
+        EXTERNAL_FLASH_FILE, (void *)flash_base);
+#endif
+    if (!sim_flash_geometry_valid()) {
+        wolfBoot_printf("Simulator flash file does not cover configured partitions\n");
+        exit(1);
+    }
+#else
+    int ret;
 
     ret = mmap_file(INTERNAL_FLASH_FILE,
         (uint8_t*)ARCH_FLASH_OFFSET, &sim_ram_base);
@@ -587,6 +707,7 @@ void hal_init(void)
         exit(-1);
     }
 #endif /* EXT_FLASH */
+#endif /* _WIN32 */
 
 #ifdef DUALBANK_SWAP
     sim_dualbank_register_load();
@@ -630,6 +751,9 @@ void hal_init(void)
 void ext_flash_lock(void)
 {
     extFlashLocked = 1;
+#if defined(_WIN32) && defined(EXT_FLASH)
+    sim_flash_sync(&external_flash);
+#endif
 }
 
 void ext_flash_unlock(void)
@@ -639,28 +763,60 @@ void ext_flash_unlock(void)
 
 int ext_flash_write(uintptr_t address, const uint8_t *data, int len)
 {
+#if defined(_WIN32) && !defined(EXT_FLASH)
+    (void)address;
+    (void)data;
+    (void)len;
+    return -1;
+#else
+#ifdef _WIN32
+    if (len < 0 || !sim_flash_contains(&external_flash, address, (size_t)len))
+        return -1;
+#endif
     if (extFlashLocked == 1) {
         wolfBoot_printf("EXT FLASH IS BEING WRITTEN TO WHILE LOCKED\n");
         return -1;
     }
     memcpy(flash_base + address, data, len);
     return 0;
+#endif
 }
 
 int ext_flash_read(uintptr_t address, uint8_t *data, int len)
 {
+#if defined(_WIN32) && !defined(EXT_FLASH)
+    (void)address;
+    (void)data;
+    (void)len;
+    return -1;
+#else
+#ifdef _WIN32
+    if (len < 0 || !sim_flash_contains(&external_flash, address, (size_t)len))
+        return -1;
+#endif
     memcpy(data, flash_base + address, len);
     return len;
+#endif
 }
 
 int ext_flash_erase(uintptr_t address, int len)
 {
+#if defined(_WIN32) && !defined(EXT_FLASH)
+    (void)address;
+    (void)len;
+    return -1;
+#else
+#ifdef _WIN32
+    if (len < 0 || !sim_flash_contains(&external_flash, address, (size_t)len))
+        return -1;
+#endif
     if (extFlashLocked == 1) {
         wolfBoot_printf("EXT FLASH IS BEING ERASED WHILE LOCKED\n");
         return -1;
     }
     memset(flash_base + address, FLASH_BYTE_ERASED, len);
     return 0;
+#endif
 }
 
 #ifdef __APPLE__
@@ -692,7 +848,8 @@ static int find_epc(void *base, struct entry_point_command **entry)
 }
 #endif
 
-#if !defined(__APPLE__) && !defined(WOLFBOOT_ELF_FLASH_SCATTER)
+#if !defined(_WIN32) && !defined(__APPLE__) && \
+    !defined(WOLFBOOT_ELF_FLASH_SCATTER)
 /* Execute the verified test application on hosts without memfd_create(),
  * such as WSL 1. Use a temporary file only in the host simulator. */
 static void sim_exec_temp(const void *image, size_t size,
@@ -781,8 +938,10 @@ file_error:
 
 void do_boot(const uint32_t *app_offset)
 {
+#ifndef _WIN32
     int ret;
     size_t app_size = WOLFBOOT_PARTITION_SIZE - IMAGE_HEADER_SIZE;
+#endif
     wolfBoot_printf("Simulator do_boot app_offset = %p\n", app_offset);
 
     if (flashLocked == 0) {
@@ -793,7 +952,10 @@ void do_boot(const uint32_t *app_offset)
         wolfBoot_printf("WARNING EXT FLASH IS UNLOCKED AT BOOT");
     }
 
-#ifdef __APPLE__
+#ifdef _WIN32
+    /* The authenticated PE launcher is the next simulator increment. */
+    wolfBoot_printf("Native Windows simulator executable launch is not implemented\n");
+#elif defined(__APPLE__)
     typedef int (*main_entry)(int, char**, char**, char**);
     NSObjectFileImage fileImage = NULL;
     NSModule module = NULL;
@@ -889,6 +1051,9 @@ int wolfBoot_dualboot_candidate(void)
 
 void arch_reboot(void)
 {
+#ifdef _WIN32
+    hal_prepare_boot();
+#endif
     exit(0);
 }
 

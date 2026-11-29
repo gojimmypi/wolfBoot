@@ -1220,6 +1220,13 @@ endif()
 
 list(APPEND WOLFBOOT_DEFS TARGET_${WOLFBOOT_TARGET})
 
+if(WOLFBOOT_TARGET STREQUAL "sim")
+    list(APPEND WOLFBOOT_DEFS ARCH_SIM)
+    if(NOT ELF_FLASH_SCATTER)
+        list(APPEND WOLFBOOT_DEFS WOLFBOOT_USE_STDLIBC)
+    endif()
+endif()
+
 if(SPMATHALL)
     list(APPEND USER_SETTINGS WOLFSSL_SP_MATH_ALL)
 endif()
@@ -1251,6 +1258,11 @@ endif()
 target_sources(wolfboothal PRIVATE include/hal.h hal/hal.c hal/${WOLFBOOT_TARGET}.c ${WOLFBOOT_FLASH_SOURCES}
                                    ${PARTITION_SOURCE} ${WOLFBOOT_TZ_HAL_SOURCES}
                                    ${WOLFBOOT_NRF5340_UART_SRC})
+
+if(WIN32 AND WOLFBOOT_TARGET STREQUAL "sim")
+    target_sources(wolfboothal PRIVATE hal/sim_flash_windows.c
+                                      hal/sim_flash_windows.h)
+endif()
 
 
 #---------------------------------------------------------------------------------------------
@@ -1605,6 +1617,17 @@ target_compile_definitions(target INTERFACE ${WOLFBOOT_DEFS_PUBLIC})
 target_include_directories(target BEFORE INTERFACE
                                     ${CMAKE_CURRENT_BINARY_DIR}
                                     ${CMAKE_CURRENT_SOURCE_DIR}/lib/wolfssl)
+
+# Focused host HAL test, independent of the firmware and key tools.
+if(WOLFBOOT_TARGET STREQUAL "sim" AND NOT EXT_FLASH)
+    add_executable(sim_flash_test EXCLUDE_FROM_ALL
+        tools/unit-tests/unit-sim-flash.c hal/sim.c)
+    if(WIN32)
+        target_sources(sim_flash_test PRIVATE hal/sim_flash_windows.c)
+    endif()
+    target_compile_definitions(sim_flash_test PRIVATE __WOLFBOOT)
+    target_link_libraries(sim_flash_test PRIVATE target user_settings)
+endif()
 
 
 #---------------------------------------------------------------------------------------------

@@ -28,7 +28,7 @@
 extern "C" {
 #endif
 
-#include "target.h"
+#include <target.h>
 #include <stddef.h>
 #include <stdint.h>
 

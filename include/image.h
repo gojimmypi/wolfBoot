@@ -31,7 +31,7 @@ extern "C" {
 
 #include <stdint.h>
 
-#include "target.h"
+#include <target.h>
 #include "wolfboot/wolfboot.h"
 
 #ifdef EXT_FLASH

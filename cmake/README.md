@@ -80,7 +80,9 @@ Controls IntelliSense, environment variables, and the preset shown in the VS CMa
 
 ### Visual Studio 2026 solution (Windows host tools)
 
-The simulator requires POSIX and cannot run as a native MSVC application.
+The complete simulator still requires POSIX. The native Windows flash HAL
+is available for isolated testing, but native firmware execution is not yet
+implemented.
 The Visual Studio solution retains the firmware projects for source browsing,
 while `keytools` builds the native Windows signing and key-generation tools.
 
@@ -104,6 +106,52 @@ For a runnable simulator, use native Ubuntu or WSL Bash instead:
 cmake --preset sim -B build-sim-wsl
 cmake --build build-sim-wsl
 ```
+
+### Simulator flash HAL regression
+
+The `sim_flash_test` target exercises the real simulator HAL independently of
+firmware signing and execution. It checks locked writes and erases, write-once
+behavior when enabled, erase, persistence after process exit, and deliberate
+power-failure corruption. On Windows it also checks flash bounds and rejection
+of truncated files. The Python runner creates disposable flash files in a
+separate temporary directory; it does not touch existing flash images or keys.
+The test is intended for the standard internal-flash simulator configuration,
+not optional ECC, dual-bank, external-flash, FIPS or wolfHSM configurations.
+
+Windows Developer PowerShell for Visual Studio 2026:
+
+```powershell
+cmake --preset vs2026 -B build-sim-flash-windows
+cmake --build build-sim-flash-windows --config Debug --target sim_flash_test
+python tools/unit-tests/test-sim-flash.py build-sim-flash-windows/Debug/sim_flash_test.exe
+cmake --build build-sim-flash-windows --config Release --target sim_flash_test
+python tools/unit-tests/test-sim-flash.py build-sim-flash-windows/Release/sim_flash_test.exe
+```
+
+The existing `vs2026` preset remains a host-tools configuration. Do not use
+`sim_flash_test` as a substitute for authenticated firmware boot testing. The
+Windows backend maps existing files with `CreateFileMappingW` and
+`MapViewOfFile`; partition addresses are based on the returned pointer, not a
+fixed virtual address. It flushes the mapped view and file at flash lock,
+boot preparation, reboot and injected power failure. This does not establish
+physical power-loss durability or production secure boot. Dual-bank register
+persistence, PE execution, and Windows FIPS/wolfHSM support are separate work.
+
+Native Ubuntu or WSL Bash (separate build directory):
+
+```bash
+cmake --preset sim -B build-sim-flash-linux \
+    -DWOLFBOOT_PARTITION_BOOT_ADDRESS=0x80000 \
+    -DWOLFBOOT_PARTITION_UPDATE_ADDRESS=0x100000 \
+    -DWOLFBOOT_PARTITION_SWAP_ADDRESS=0x180000 \
+    -DWOLFBOOT_PARTITION_SIZE=0x40000 \
+    -DWOLFBOOT_SECTOR_SIZE=0x1000
+cmake --build build-sim-flash-linux --target sim_flash_test
+python3 tools/unit-tests/test-sim-flash.py build-sim-flash-linux/sim_flash_test
+```
+
+The geometry above matches `config/examples/sim.config` and accommodates
+larger host executables than the original CMake simulator preset.
 
 ### Build with cmake using `.config` files
 

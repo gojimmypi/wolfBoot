@@ -99,12 +99,12 @@
       <UndefinePreprocessorDefinitions>min;max;SIGN;HASH</UndefinePreprocessorDefinitions>
       <UseFullPaths>false</UseFullPaths>
       <UseStandardPreprocessor>true</UseStandardPreprocessor>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;WOLFSSL_USER_SETTINGS;WOLFBOOT_SIGN_ED25519;WOLFBOOT_HASH_SHA256;__WOLFBOOT;ARCH_FLASH_OFFSET=0x0;WOLFBOOT_ORIGIN=0x0;BOOTLOADER_PARTITION_SIZE=0x8003000;IMAGE_HEADER_SIZE=256;NVM_FLASH_WRITEONCE;WOLFBOOT_VERSION=1;TARGET_sim;NOMINMAX;_CRT_DECLARE_NONSTDC_NAMES=0;WIN32_LEAN_AND_MEAN;CMAKE_INTDIR="Debug"</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;WOLFSSL_USER_SETTINGS;WOLFBOOT_SIGN_ED25519;WOLFBOOT_HASH_SHA256;__WOLFBOOT;ARCH_FLASH_OFFSET=0x0;WOLFBOOT_ORIGIN=0x0;BOOTLOADER_PARTITION_SIZE=0x8003000;IMAGE_HEADER_SIZE=256;NVM_FLASH_WRITEONCE;WOLFBOOT_VERSION=1;TARGET_sim;ARCH_SIM;WOLFBOOT_USE_STDLIBC;NOMINMAX;_CRT_DECLARE_NONSTDC_NAMES=0;WIN32_LEAN_AND_MEAN;CMAKE_INTDIR="Debug"</PreprocessorDefinitions>
       <ObjectFileName>$(IntDir)</ObjectFileName>
       <ScanSourceForModuleDependencies>false</ScanSourceForModuleDependencies>
     </ClCompile>
     <ResourceCompile>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_DEBUG;_WINDOWS;WOLFSSL_USER_SETTINGS;WOLFBOOT_SIGN_ED25519;WOLFBOOT_HASH_SHA256;__WOLFBOOT;ARCH_FLASH_OFFSET=0x0;WOLFBOOT_ORIGIN=0x0;BOOTLOADER_PARTITION_SIZE=0x8003000;IMAGE_HEADER_SIZE=256;NVM_FLASH_WRITEONCE;WOLFBOOT_VERSION=1;TARGET_sim;NOMINMAX;_CRT_DECLARE_NONSTDC_NAMES=0;WIN32_LEAN_AND_MEAN;CMAKE_INTDIR=\"Debug\"</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_DEBUG;_WINDOWS;WOLFSSL_USER_SETTINGS;WOLFBOOT_SIGN_ED25519;WOLFBOOT_HASH_SHA256;__WOLFBOOT;ARCH_FLASH_OFFSET=0x0;WOLFBOOT_ORIGIN=0x0;BOOTLOADER_PARTITION_SIZE=0x8003000;IMAGE_HEADER_SIZE=256;NVM_FLASH_WRITEONCE;WOLFBOOT_VERSION=1;TARGET_sim;ARCH_SIM;WOLFBOOT_USE_STDLIBC;NOMINMAX;_CRT_DECLARE_NONSTDC_NAMES=0;WIN32_LEAN_AND_MEAN;CMAKE_INTDIR=\"Debug\"</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>C:\workspace\wolfBoot-gojimmypi\IDE\VisualStudio.cmake;C:\workspace\wolfBoot-gojimmypi\include;C:\workspace\wolfBoot-gojimmypi\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
@@ -141,14 +141,14 @@
       <UndefinePreprocessorDefinitions>min;max;SIGN;HASH</UndefinePreprocessorDefinitions>
       <UseFullPaths>false</UseFullPaths>
       <UseStandardPreprocessor>true</UseStandardPreprocessor>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;WOLFSSL_USER_SETTINGS;WOLFBOOT_SIGN_ED25519;WOLFBOOT_HASH_SHA256;__WOLFBOOT;ARCH_FLASH_OFFSET=0x0;WOLFBOOT_ORIGIN=0x0;BOOTLOADER_PARTITION_SIZE=0x8003000;IMAGE_HEADER_SIZE=256;NVM_FLASH_WRITEONCE;WOLFBOOT_VERSION=1;TARGET_sim;NOMINMAX;_CRT_DECLARE_NONSTDC_NAMES=0;WIN32_LEAN_AND_MEAN;CMAKE_INTDIR="Release"</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;WOLFSSL_USER_SETTINGS;WOLFBOOT_SIGN_ED25519;WOLFBOOT_HASH_SHA256;__WOLFBOOT;ARCH_FLASH_OFFSET=0x0;WOLFBOOT_ORIGIN=0x0;BOOTLOADER_PARTITION_SIZE=0x8003000;IMAGE_HEADER_SIZE=256;NVM_FLASH_WRITEONCE;WOLFBOOT_VERSION=1;TARGET_sim;ARCH_SIM;WOLFBOOT_USE_STDLIBC;NOMINMAX;_CRT_DECLARE_NONSTDC_NAMES=0;WIN32_LEAN_AND_MEAN;CMAKE_INTDIR="Release"</PreprocessorDefinitions>
       <ObjectFileName>$(IntDir)</ObjectFileName>
       <DebugInformationFormat>
       </DebugInformationFormat>
       <ScanSourceForModuleDependencies>false</ScanSourceForModuleDependencies>
     </ClCompile>
     <ResourceCompile>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;WOLFSSL_USER_SETTINGS;WOLFBOOT_SIGN_ED25519;WOLFBOOT_HASH_SHA256;__WOLFBOOT;ARCH_FLASH_OFFSET=0x0;WOLFBOOT_ORIGIN=0x0;BOOTLOADER_PARTITION_SIZE=0x8003000;IMAGE_HEADER_SIZE=256;NVM_FLASH_WRITEONCE;WOLFBOOT_VERSION=1;TARGET_sim;NOMINMAX;_CRT_DECLARE_NONSTDC_NAMES=0;WIN32_LEAN_AND_MEAN;CMAKE_INTDIR=\"Release\"</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;WOLFSSL_USER_SETTINGS;WOLFBOOT_SIGN_ED25519;WOLFBOOT_HASH_SHA256;__WOLFBOOT;ARCH_FLASH_OFFSET=0x0;WOLFBOOT_ORIGIN=0x0;BOOTLOADER_PARTITION_SIZE=0x8003000;IMAGE_HEADER_SIZE=256;NVM_FLASH_WRITEONCE;WOLFBOOT_VERSION=1;TARGET_sim;ARCH_SIM;WOLFBOOT_USE_STDLIBC;NOMINMAX;_CRT_DECLARE_NONSTDC_NAMES=0;WIN32_LEAN_AND_MEAN;CMAKE_INTDIR=\"Release\"</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>C:\workspace\wolfBoot-gojimmypi\IDE\VisualStudio.cmake;C:\workspace\wolfBoot-gojimmypi\include;C:\workspace\wolfBoot-gojimmypi\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
@@ -185,14 +185,14 @@
       <UndefinePreprocessorDefinitions>min;max;SIGN;HASH</UndefinePreprocessorDefinitions>
       <UseFullPaths>false</UseFullPaths>
       <UseStandardPreprocessor>true</UseStandardPreprocessor>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;WOLFSSL_USER_SETTINGS;WOLFBOOT_SIGN_ED25519;WOLFBOOT_HASH_SHA256;__WOLFBOOT;ARCH_FLASH_OFFSET=0x0;WOLFBOOT_ORIGIN=0x0;BOOTLOADER_PARTITION_SIZE=0x8003000;IMAGE_HEADER_SIZE=256;NVM_FLASH_WRITEONCE;WOLFBOOT_VERSION=1;TARGET_sim;NOMINMAX;_CRT_DECLARE_NONSTDC_NAMES=0;WIN32_LEAN_AND_MEAN;CMAKE_INTDIR="MinSizeRel"</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;WOLFSSL_USER_SETTINGS;WOLFBOOT_SIGN_ED25519;WOLFBOOT_HASH_SHA256;__WOLFBOOT;ARCH_FLASH_OFFSET=0x0;WOLFBOOT_ORIGIN=0x0;BOOTLOADER_PARTITION_SIZE=0x8003000;IMAGE_HEADER_SIZE=256;NVM_FLASH_WRITEONCE;WOLFBOOT_VERSION=1;TARGET_sim;ARCH_SIM;WOLFBOOT_USE_STDLIBC;NOMINMAX;_CRT_DECLARE_NONSTDC_NAMES=0;WIN32_LEAN_AND_MEAN;CMAKE_INTDIR="MinSizeRel"</PreprocessorDefinitions>
       <ObjectFileName>$(IntDir)</ObjectFileName>
       <DebugInformationFormat>
       </DebugInformationFormat>
       <ScanSourceForModuleDependencies>false</ScanSourceForModuleDependencies>
     </ClCompile>
     <ResourceCompile>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;WOLFSSL_USER_SETTINGS;WOLFBOOT_SIGN_ED25519;WOLFBOOT_HASH_SHA256;__WOLFBOOT;ARCH_FLASH_OFFSET=0x0;WOLFBOOT_ORIGIN=0x0;BOOTLOADER_PARTITION_SIZE=0x8003000;IMAGE_HEADER_SIZE=256;NVM_FLASH_WRITEONCE;WOLFBOOT_VERSION=1;TARGET_sim;NOMINMAX;_CRT_DECLARE_NONSTDC_NAMES=0;WIN32_LEAN_AND_MEAN;CMAKE_INTDIR=\"MinSizeRel\"</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;WOLFSSL_USER_SETTINGS;WOLFBOOT_SIGN_ED25519;WOLFBOOT_HASH_SHA256;__WOLFBOOT;ARCH_FLASH_OFFSET=0x0;WOLFBOOT_ORIGIN=0x0;BOOTLOADER_PARTITION_SIZE=0x8003000;IMAGE_HEADER_SIZE=256;NVM_FLASH_WRITEONCE;WOLFBOOT_VERSION=1;TARGET_sim;ARCH_SIM;WOLFBOOT_USE_STDLIBC;NOMINMAX;_CRT_DECLARE_NONSTDC_NAMES=0;WIN32_LEAN_AND_MEAN;CMAKE_INTDIR=\"MinSizeRel\"</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>C:\workspace\wolfBoot-gojimmypi\IDE\VisualStudio.cmake;C:\workspace\wolfBoot-gojimmypi\include;C:\workspace\wolfBoot-gojimmypi\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
@@ -230,12 +230,12 @@
       <UndefinePreprocessorDefinitions>min;max;SIGN;HASH</UndefinePreprocessorDefinitions>
       <UseFullPaths>false</UseFullPaths>
       <UseStandardPreprocessor>true</UseStandardPreprocessor>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;WOLFSSL_USER_SETTINGS;WOLFBOOT_SIGN_ED25519;WOLFBOOT_HASH_SHA256;__WOLFBOOT;ARCH_FLASH_OFFSET=0x0;WOLFBOOT_ORIGIN=0x0;BOOTLOADER_PARTITION_SIZE=0x8003000;IMAGE_HEADER_SIZE=256;NVM_FLASH_WRITEONCE;WOLFBOOT_VERSION=1;TARGET_sim;NOMINMAX;_CRT_DECLARE_NONSTDC_NAMES=0;WIN32_LEAN_AND_MEAN;CMAKE_INTDIR="RelWithDebInfo"</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;WOLFSSL_USER_SETTINGS;WOLFBOOT_SIGN_ED25519;WOLFBOOT_HASH_SHA256;__WOLFBOOT;ARCH_FLASH_OFFSET=0x0;WOLFBOOT_ORIGIN=0x0;BOOTLOADER_PARTITION_SIZE=0x8003000;IMAGE_HEADER_SIZE=256;NVM_FLASH_WRITEONCE;WOLFBOOT_VERSION=1;TARGET_sim;ARCH_SIM;WOLFBOOT_USE_STDLIBC;NOMINMAX;_CRT_DECLARE_NONSTDC_NAMES=0;WIN32_LEAN_AND_MEAN;CMAKE_INTDIR="RelWithDebInfo"</PreprocessorDefinitions>
       <ObjectFileName>$(IntDir)</ObjectFileName>
       <ScanSourceForModuleDependencies>false</ScanSourceForModuleDependencies>
     </ClCompile>
     <ResourceCompile>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;WOLFSSL_USER_SETTINGS;WOLFBOOT_SIGN_ED25519;WOLFBOOT_HASH_SHA256;__WOLFBOOT;ARCH_FLASH_OFFSET=0x0;WOLFBOOT_ORIGIN=0x0;BOOTLOADER_PARTITION_SIZE=0x8003000;IMAGE_HEADER_SIZE=256;NVM_FLASH_WRITEONCE;WOLFBOOT_VERSION=1;TARGET_sim;NOMINMAX;_CRT_DECLARE_NONSTDC_NAMES=0;WIN32_LEAN_AND_MEAN;CMAKE_INTDIR=\"RelWithDebInfo\"</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;WOLFSSL_USER_SETTINGS;WOLFBOOT_SIGN_ED25519;WOLFBOOT_HASH_SHA256;__WOLFBOOT;ARCH_FLASH_OFFSET=0x0;WOLFBOOT_ORIGIN=0x0;BOOTLOADER_PARTITION_SIZE=0x8003000;IMAGE_HEADER_SIZE=256;NVM_FLASH_WRITEONCE;WOLFBOOT_VERSION=1;TARGET_sim;ARCH_SIM;WOLFBOOT_USE_STDLIBC;NOMINMAX;_CRT_DECLARE_NONSTDC_NAMES=0;WIN32_LEAN_AND_MEAN;CMAKE_INTDIR=\"RelWithDebInfo\"</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>C:\workspace\wolfBoot-gojimmypi\IDE\VisualStudio.cmake;C:\workspace\wolfBoot-gojimmypi\include;C:\workspace\wolfBoot-gojimmypi\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>

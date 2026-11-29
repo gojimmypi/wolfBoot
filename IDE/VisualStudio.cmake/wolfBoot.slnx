@@ -56,6 +56,9 @@
 	<Project Path="sign_host.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="7e848906-7058-3ff5-ac33-734fe9da9086" DefaultStartup="true">
 		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
 	</Project>
+	<Project Path="sim_flash_test.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="4dfffecb-9c48-3470-838b-5a7ee5ec766e">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
 	<Project Path="sim_requires_posix.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="a6d38f44-71b0-3d43-95c5-aa49c626970a">
 		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
 	</Project>
