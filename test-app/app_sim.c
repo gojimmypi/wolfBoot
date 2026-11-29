@@ -25,7 +25,9 @@
 #include <stdint.h>
 #include <string.h>
 #include <stdio.h>
-#include <unistd.h>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 #include "target.h"
 
 #include "wolfboot/wolfboot.h"
@@ -49,8 +51,11 @@ char enc_key[] = "0123456789abcdef0123456789abcdef"
 		 "0123456789abcdef";
 
 #ifdef TEST_DELTA_DATA
+#if defined(_MSC_VER)
+#error "TEST_DELTA_DATA is not yet supported by the MSVC simulator"
+#else
 static volatile char __attribute__((used)) garbage[TEST_DELTA_DATA] = {0x01, 0x02, 0x03, 0x04 };
-
+#endif
 #endif
 
 void hal_init(void);
@@ -91,6 +96,30 @@ int do_cmd(const char *cmd)
 #endif
         wolfBoot_update_trigger();
         return 0;
+    }
+#ifdef _WIN32
+    if (strcmp(cmd, "get_executable_size") == 0) {
+        wchar_t path[MAX_PATH];
+        DWORD length = GetModuleFileNameW(NULL, path, MAX_PATH);
+        HANDLE file;
+        LARGE_INTEGER size;
+        if (length == 0 || length >= MAX_PATH)
+            return -1;
+        file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL,
+            OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+        if (file == INVALID_HANDLE_VALUE)
+            return -1;
+        if (!GetFileSizeEx(file, &size)) {
+            CloseHandle(file);
+            return -1;
+        }
+        CloseHandle(file);
+        printf("%llu\n", (unsigned long long)size.QuadPart);
+        return 0;
+    }
+#endif
+    if (strcmp(cmd, "exit_status") == 0) {
+        exit(37);
     }
     if (strcmp(cmd, "reset") == 0) {
         exit(0);
@@ -170,6 +199,12 @@ int main(int argc, char *argv[]) {
     hal_init();
 
     for (i = 1; i < argc; ++i) {
+        if (strcmp(argv[i], "echo_arg") == 0) {
+            if (++i >= argc)
+                return -1;
+            printf("%s\n", argv[i]);
+            continue;
+        }
         ret = do_cmd(argv[i]);
         if (ret < 0)
             return -1;

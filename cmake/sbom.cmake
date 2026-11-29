@@ -23,7 +23,16 @@ if(DEFINED WOLFSSL_TGT AND TARGET ${WOLFSSL_TGT})
     list(APPEND _sbom_targets ${WOLFSSL_TGT})
 endif()
 
+# The authenticated native simulator is a separate executable target. Include
+# its bootloader translation units, not the test firmware application.
+if(WOLFBOOT_MSVC_SIM AND TARGET wolfboot_sim)
+    list(APPEND _sbom_targets wolfboot_sim)
+endif()
+
 set(_sbom_defs ${WOLFBOOT_DEFS} ${WOLFBOOT_DEFS_PUBLIC} ${USER_SETTINGS} ${SIGN_OPTIONS})
+if(WOLFBOOT_MSVC_SIM AND TARGET wolfboot_sim)
+    list(APPEND _sbom_defs WOLFBOOT_SIM_NATIVE_PE)
+endif()
 
 # wolfBoot's wolfCrypt configuration is derived, not literal: user_settings.h
 # turns WOLFBOOT_SIGN_ECC256 into HAVE_ECC and the rest, and gates
@@ -114,4 +123,51 @@ if(DEFINED HOSTCC AND NOT HOSTCC STREQUAL "")
     list(APPEND _sbom_args HOSTCC ${HOSTCC})
 endif()
 
+# The vendored driver assumes a GCC-compatible host preprocessor. Do not
+# pass cl.exe to its -dM -E command. Use its supported OPTIONS_H interface
+# for the native simulator, leaving the explicit HOSTCC override and all
+# other build configurations unchanged.
+if(WOLFBOOT_MSVC_SIM AND NOT HOSTCC AND Python3_EXECUTABLE AND
+   CMAKE_C_COMPILER_ID MATCHES "^(MSVC|Clang)$")
+    set(_sbom_options_h "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/wolfboot-sbom-options.h")
+    # HOSTCC is recorded by the shared helper but is not invoked in its
+    # OPTIONS_H mode. Keep the generated command consistent with the toolset.
+    list(APPEND _sbom_args OPTIONS_H "${_sbom_options_h}"
+         HOSTCC "${CMAKE_C_COMPILER}")
+    list(APPEND _sbom_defs WIN32 _WINDOWS NOMINMAX WIN32_LEAN_AND_MEAN
+         _CRT_DECLARE_NONSTDC_NAMES=0)
+    list(REMOVE_DUPLICATES _sbom_defs)
+    set(_sbom_capture_args)
+    foreach(_def IN LISTS _sbom_defs)
+        if(NOT _def STREQUAL "")
+            string(REGEX REPLACE "^-D" "" _def "${_def}")
+            list(APPEND _sbom_capture_args "--define=${_def}")
+        endif()
+    endforeach()
+    foreach(_dir IN LISTS _sbom_include_dirs)
+        list(APPEND _sbom_capture_args "--include-dir=${_dir}")
+    endforeach()
+    add_custom_target(wolfboot_sbom_options
+        COMMAND "${Python3_EXECUTABLE}"
+            "${WOLFBOOT_ROOT}/tools/scripts/wolfboot-sbom-msvc.py"
+            "--compiler=${CMAKE_C_COMPILER}"
+            "--compiler-id=${CMAKE_C_COMPILER_ID}"
+            "--configuration=$<CONFIG>"
+            "--settings-h=${_sbom_settings_h}"
+            "--output=${_sbom_options_h}"
+            ${_sbom_capture_args}
+        BYPRODUCTS "${_sbom_options_h}"
+        VERBATIM
+        COMMENT "Capturing native Windows simulator SBOM settings")
+endif()
+
 wolfssl_compliance_tooling_add_sbom(${_sbom_args})
+
+if(TARGET wolfboot_sbom_options)
+    add_dependencies(sbom wolfboot_sbom_options)
+endif()
+# The native source inventory includes the generated keystore. Ensure it
+# exists before the shared driver hashes the source set on a clean build.
+if(WOLFBOOT_MSVC_SIM AND TARGET public_key)
+    add_dependencies(sbom public_key)
+endif()

@@ -154,12 +154,16 @@
  * declaration reaching the assembler is a syntax error.  The macros below are
  * harmless there; only the prototypes need hiding. */
 #ifndef __ASSEMBLER__
+#if defined(_MSC_VER) && defined(ARCH_SIM) && defined(WOLFBOOT_USE_STDLIBC)
+#include <ctype.h>
+#else
 #ifndef toupper
 extern int toupper(int c);
 #endif
 #ifndef tolower
 extern int tolower(int c);
 #endif
+#endif /* MSVC simulator standard library */
 #endif /* !__ASSEMBLER__ */
 #define XTOUPPER(c)     toupper((c))
 #define XTOLOWER(c)     tolower((c))

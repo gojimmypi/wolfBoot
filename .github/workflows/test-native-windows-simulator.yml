@@ -1,0 +1,99 @@
+name: Native Windows Simulator
+
+on:
+  push:
+    branches: [ 'master', 'main', 'release/**' ]
+  pull_request:
+    branches: [ '*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-simulator:
+    name: MSVC ${{ matrix.configuration }} (${{ matrix.mode }})
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration: [Debug, Release]
+        mode: [application, authenticated]
+
+    env:
+      CONFIGURATION: ${{ matrix.configuration }}
+      SIM_MODE: ${{ matrix.mode }}
+      BUILD_DIR: build-native-sim
+
+    steps:
+      - name: Checkout (with submodules)
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Locate Visual Studio 2026
+        shell: pwsh
+        run: |
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          $installation = & $vswhere -latest -products '*' -version '[18.0,19.0)' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if ($LASTEXITCODE -ne 0 -or -not $installation) { throw 'Visual Studio 2026 C++ toolset not found' }
+          $devCmd = Join-Path $installation 'Common7/Tools/VsDevCmd.bat'
+          if (-not (Test-Path $devCmd)) { throw "Missing developer command script: $devCmd" }
+          "VS_DEV_CMD=$devCmd" >> $env:GITHUB_ENV
+
+      - name: Build and test native simulator
+        shell: cmd
+        run: |
+          call "%VS_DEV_CMD%" -arch=amd64 -host_arch=amd64 || exit /b 1
+          cmake --version || exit /b 1
+          python --version || exit /b 1
+          where cl.exe || exit /b 1
+          python tools/unit-tests/test-sbom-msvc.py -v || exit /b 1
+
+          set "BUILD_IMAGE=OFF"
+          if "%SIM_MODE%"=="authenticated" set "BUILD_IMAGE=ON"
+          cmake --preset vs2026 -B "%BUILD_DIR%" -DBUILD_IMAGE=%BUILD_IMAGE% || exit /b 1
+          cmake --build "%BUILD_DIR%" --config %CONFIGURATION% || exit /b 1
+          cmake --build "%BUILD_DIR%" --config %CONFIGURATION% --target sim_flash_test || exit /b 1
+          python tools/unit-tests/test-sim-flash.py "%BUILD_DIR%/%CONFIGURATION%/sim_flash_test.exe" || exit /b 1
+
+          if "%SIM_MODE%"=="application" (
+            python tools/unit-tests/test-sim-app.py "%BUILD_DIR%/test-app/%CONFIGURATION%/image.exe" "%BUILD_DIR%/%CONFIGURATION%/sign.exe" "%BUILD_DIR%/wolfboot_signing_private_key.der" || exit /b 1
+          ) else (
+            python tools/unit-tests/test-sim-app.py "%BUILD_DIR%/test-app/%CONFIGURATION%/image.exe" "%BUILD_DIR%/%CONFIGURATION%/sign.exe" "%BUILD_DIR%/wolfboot_signing_private_key.der" --bootloader "%BUILD_DIR%/test-app/%CONFIGURATION%/wolfboot_sim.exe" --keygen "%BUILD_DIR%/%CONFIGURATION%/keygen.exe" || exit /b 1
+          )
+
+          cmake --build "%BUILD_DIR%" --config %CONFIGURATION% --target install-sbom || exit /b 1
+
+      - name: Validate generated and installed SBOMs
+        shell: pwsh
+        run: |
+          $build = Join-Path $PWD $env:BUILD_DIR
+          $install = Join-Path $build 'sbom-install/share/doc/wolfboot'
+          $files = @(Get-ChildItem $build -File -Filter 'wolfboot-*.json')
+          if ($files.Count -ne 2) { throw 'Expected two generated SBOM documents' }
+          python tools/sbom/validate_sbom.py --name-prefix wolfboot --require-dep-version wolfssl --require-dep-version wolfcrypt ($files.FullName)
+          if ($LASTEXITCODE -ne 0) { throw 'SBOM validation failed' }
+          foreach ($file in $files) {
+              $installed = Join-Path $install $file.Name
+              if (-not (Test-Path $installed -PathType Leaf)) { throw "Missing installed SBOM: $installed" }
+              if ((Get-FileHash $file.FullName).Hash -ne (Get-FileHash $installed).Hash) { throw "Installed SBOM differs: $installed" }
+          }
+
+      - name: Uninstall SBOMs
+        shell: cmd
+        run: |
+          call "%VS_DEV_CMD%" -arch=amd64 -host_arch=amd64 || exit /b 1
+          cmake --build "%BUILD_DIR%" --config %CONFIGURATION% --target uninstall-sbom || exit /b 1
+
+      - name: Verify uninstallation
+        shell: pwsh
+        run: |
+          $build = Join-Path $PWD $env:BUILD_DIR
+          $install = Join-Path $build 'sbom-install/share/doc/wolfboot'
+          $files = @(Get-ChildItem $build -File -Filter 'wolfboot-*.json')
+          if ($files.Count -ne 2) { throw 'Uninstallation removed generated SBOM documents' }
+          foreach ($file in $files) {
+              if (Test-Path (Join-Path $install $file.Name)) { throw "SBOM was not uninstalled: $($file.Name)" }
+          }

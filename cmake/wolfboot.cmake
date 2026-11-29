@@ -76,7 +76,9 @@ function(gen_wolfboot_platform_target PLATFORM_NAME LINKER_SCRIPT_TARGET)
     endif()
 
     install(TARGETS wolfboot_${PLATFORM_NAME} RUNTIME DESTINATION bin)
-    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/wolfboot_${PLATFORM_NAME}.bin DESTINATION bin)
+    if(NOT WOLFBOOT_MSVC_SIM)
+        install(FILES ${CMAKE_CURRENT_BINARY_DIR}/wolfboot_${PLATFORM_NAME}.bin DESTINATION bin)
+    endif()
 endfunction()
 
 function(gen_wolfboot_signed_image TARGET)
@@ -90,6 +92,24 @@ function(gen_wolfboot_signed_image TARGET)
         set(INPUT_IMAGE $<TARGET_FILE:${TARGET}>.bin)
     else()
         set(INPUT_IMAGE $<TARGET_FILE:${TARGET}>)
+    endif()
+
+    if(WOLFBOOT_MSVC_SIM)
+        # The signer writes beside its input executable. Each VS configuration
+        # has a distinct output, while the keystore target owns the shared key.
+        set(SIGNED_IMAGE "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/${TARGET}_v${VERSION}_signed.bin")
+        add_custom_command(
+            OUTPUT "${SIGNED_IMAGE}"
+            DEPENDS ${TARGET} sign_host public_key "${WOLFBOOT_SIGNING_PRIVATE_KEY}"
+            COMMAND ${CMAKE_COMMAND} -E env IMAGE_HEADER_SIZE=${IMAGE_HEADER_SIZE}
+                    ${SIGN_TOOL} ${KEYTOOL_OPTIONS} "${INPUT_IMAGE}"
+                    "${WOLFBOOT_SIGNING_PRIVATE_KEY}" ${VERSION}
+            COMMENT "Signing ${TARGET} ($<CONFIG>)"
+            VERBATIM)
+        add_custom_target(${TARGET}_signed ALL DEPENDS "${SIGNED_IMAGE}")
+        add_dependencies(${TARGET}_signed keystore)
+        install(FILES "${SIGNED_IMAGE}" DESTINATION bin)
+        return()
     endif()
 
     # generate signed image

@@ -626,7 +626,11 @@ out:
  * that copy holds no complete header with a version */
 static int RAMFUNCTION wolfBoot_swap_backup_version(uint32_t *ver)
 {
+#ifdef _MSC_VER
+    static XALIGNED(4) uint8_t hdr[IMAGE_HEADER_SIZE];
+#else
     static uint8_t hdr[IMAGE_HEADER_SIZE] XALIGNED(4);
+#endif
     struct wolfBoot_image swap;
     uint8_t *field = NULL;
 
@@ -1459,7 +1463,11 @@ static uint32_t wolfBoot_swap_update_size(int fallback_allowed)
 {
     struct wolfBoot_image swap;
     /* Magic, image size, version TLV */
+#ifdef _MSC_VER
+    XALIGNED(4) uint8_t   hdr[16] = {0};
+#else
     uint8_t               hdr[16] XALIGNED(4) = {0};
+#endif
     uint32_t              size;
     uint8_t               flag = SECT_FLAG_NEW;
 #if defined(EXT_ENCRYPTED) && defined(EXT_FLASH) && PARTN_IS_EXT(PART_SWAP)
@@ -2490,7 +2498,16 @@ void RAMFUNCTION wolfBoot_start(void)
         wolfBoot_panic();
     }
 #endif
+#ifdef WOLFBOOT_SIM_NATIVE_PE
+#if !defined(TARGET_sim) || !defined(_WIN32) || defined(WOLFBOOT_NO_SIGN) || \
+    defined(WOLFBOOT_NO_KEYSTORE) || defined(WOLFBOOT_SKIP_BOOT_VERIFY) || \
+    defined(EXT_FLASH) || defined(WOLFBOOT_ELF_FLASH_SCATTER)
+#error "Native PE handoff requires authenticated internal-flash simulator boot"
+#endif
+    hal_sim_boot_authenticated((const uint32_t *)boot.fw_base, boot.fw_size);
+#else
     do_boot((void *)boot.fw_base);
+#endif
 }
 #ifdef __CCRX__
 #pragma section

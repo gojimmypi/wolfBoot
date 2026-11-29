@@ -55,6 +55,10 @@ extern void arch_reboot(void);
 void hal_set_internal_flash_file(const char* file);
 void hal_set_external_flash_file(const char* file);
 void hal_deinit();
+#ifdef WOLFBOOT_SIM_NATIVE_PE
+/* Called only after the flash updater verifies the entire firmware image. */
+void hal_sim_boot_authenticated(const uint32_t *app_offset, uint32_t app_size);
+#endif
 #endif
 
 #if !defined(ARCH_64BIT) && \

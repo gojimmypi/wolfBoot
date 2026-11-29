@@ -88,15 +88,27 @@ project(wolfBoot)
 #---------------------------------------------------------------------------------------------
 #---------------------------------------------------------------------------------------------
 
-# The simulator is POSIX-only, but its host tools can be built with MSVC.
-# Keep the firmware projects available for browsing in the generated solution.
+# Native MSVC simulator targets use the generator-selected compiler and CRT.
 set(WOLFBOOT_MSVC_SIM OFF)
 if(MSVC AND WOLFBOOT_TARGET STREQUAL "sim")
-    if(BUILD_IMAGE OR BUILD_TEST_APPS)
-        message(FATAL_ERROR "TARGET_sim is POSIX-only. Use the vs2026 preset for Windows host tools, or build the simulator on Linux/WSL/MinGW.")
-    endif()
     set(WOLFBOOT_MSVC_SIM ON)
-    message(STATUS "MSVC simulator configuration: building native host tools only")
+    # The generator selects the target architecture, not the developer shell's
+    # host-tool architecture (which may be x86 even for an x64 target).
+    if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+        set(USE_32BIT_LIBS false)
+        set(USE_64BIT_LIBS true)
+    else()
+        set(USE_32BIT_LIBS true)
+        set(USE_64BIT_LIBS false)
+    endif()
+    message(STATUS "MSVC simulator configuration: native libraries and test application")
+    # Native simulator development should not require elevated privileges.
+    # Honor an explicitly configured install prefix (including Program Files).
+    if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
+        set(CMAKE_INSTALL_PREFIX "${CMAKE_BINARY_DIR}/sbom-install"
+            CACHE PATH "Install path prefix, prepended onto install directories." FORCE)
+    endif()
+    message(STATUS "Native simulator install prefix: ${CMAKE_INSTALL_PREFIX}")
 endif()
 
 include(cmake/functions.cmake)
@@ -109,7 +121,7 @@ if(DETECT_VISUALGDB)
 endif()
 
 # Some OS-specific checks and configs
-if(CMAKE_HOST_WIN32 AND DETECT_VS2022)
+if(CMAKE_HOST_WIN32 AND DETECT_VS2022 AND NOT WOLFBOOT_MSVC_SIM)
     message(STATUS "Visual Studio 2022 detection active: make/vs2022_config.cmake")
     include(cmake/vs2022_config.cmake)
 endif()
@@ -1262,6 +1274,12 @@ target_sources(wolfboothal PRIVATE include/hal.h hal/hal.c hal/${WOLFBOOT_TARGET
 if(WIN32 AND WOLFBOOT_TARGET STREQUAL "sim")
     target_sources(wolfboothal PRIVATE hal/sim_flash_windows.c
                                       hal/sim_flash_windows.h)
+    if(WOLFBOOT_MSVC_SIM AND BUILD_IMAGE)
+        target_sources(wolfboothal PRIVATE hal/sim_exec_windows.c
+                                          hal/sim_exec_windows.h)
+        target_compile_definitions(wolfboothal PRIVATE WOLFBOOT_SIM_NATIVE_PE)
+        target_link_libraries(wolfboothal Advapi32 Bcrypt)
+    endif()
 endif()
 
 
@@ -1558,9 +1576,18 @@ endif() # TARGET ${WOLFSSL_TGT}
 set(WOLFBOOT_DEFS_PUBLIC ${WOLFBOOT_DEFS})
 list(REMOVE_ITEM WOLFBOOT_DEFS_PUBLIC __WOLFBOOT)
 
+if(WOLFBOOT_MSVC_SIM AND BUILD_IMAGE)
+    if(NOT SIGN STREQUAL "ED25519" OR NOT HASH STREQUAL "SHA256" OR EXT_FLASH OR
+       ENCRYPT OR ELF_FLASH_SCATTER OR NOT NVM_FLASH_WRITEONCE)
+        message(FATAL_ERROR "Native PE simulator currently requires internal flash, ED25519/SHA256 and NVM_FLASH_WRITEONCE")
+    endif()
+endif()
 if(BUILD_TEST_APPS OR BUILD_IMAGE)
     message(STATUS "Building wolfBoot image")
     add_subdirectory(test-app)
+    if(WOLFBOOT_MSVC_SIM AND TARGET wolfboot_sim)
+        set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT wolfboot_sim)
+    endif()
 endif()
 
 set(WOLFBOOT_PLATFORM_LD_SCRIPT ${CMAKE_CURRENT_BINARY_DIR}/wolfboot_platform_${WOLFBOOT_TARGET}.ld)
@@ -1614,6 +1641,12 @@ configure_file(include/target.h.in ${CMAKE_CURRENT_BINARY_DIR}/target.h @ONLY)
 
 add_library(target INTERFACE)
 target_compile_definitions(target INTERFACE ${WOLFBOOT_DEFS_PUBLIC})
+if(WOLFBOOT_MSVC_SIM)
+    # Match the target wolfcrypt CRT configuration. NOMINMAX alone does not
+    # prevent the CRT's non-standard min/max macros from colliding with misc.c.
+    # Host keytools intentionally use a different CRT compatibility setting.
+    target_compile_definitions(target INTERFACE _CRT_DECLARE_NONSTDC_NAMES=0)
+endif()
 target_include_directories(target BEFORE INTERFACE
                                     ${CMAKE_CURRENT_BINARY_DIR}
                                     ${CMAKE_CURRENT_SOURCE_DIR}/lib/wolfssl)
@@ -1621,12 +1654,9 @@ target_include_directories(target BEFORE INTERFACE
 # Focused host HAL test, independent of the firmware and key tools.
 if(WOLFBOOT_TARGET STREQUAL "sim" AND NOT EXT_FLASH)
     add_executable(sim_flash_test EXCLUDE_FROM_ALL
-        tools/unit-tests/unit-sim-flash.c hal/sim.c)
-    if(WIN32)
-        target_sources(sim_flash_test PRIVATE hal/sim_flash_windows.c)
-    endif()
+        tools/unit-tests/unit-sim-flash.c)
     target_compile_definitions(sim_flash_test PRIVATE __WOLFBOOT)
-    target_link_libraries(sim_flash_test PRIVATE target user_settings)
+    target_link_libraries(sim_flash_test PRIVATE wolfboothal target user_settings)
 endif()
 
 
@@ -1714,21 +1744,6 @@ if(HOST_IS_MSVC) # Some VS2022 helpers
     set_property(TARGET sign_host PROPERTY VS_DEBUGGER_WORKING_DIRECTORY
                         "${CMAKE_CURRENT_BINARY_DIR}")
 endif() # HOST_IS_MSVC VS2022 helpers
-
-# Keep the firmware projects in Solution Explorer, but exclude them from
-# ALL_BUILD on MSVC. Explicit simulator builds fail with a useful diagnostic.
-if(WOLFBOOT_MSVC_SIM)
-    foreach(_firmware_target IN ITEMS wolfboot wolfboothal ${WOLFSSL_TGT} public_key)
-        if(TARGET ${_firmware_target})
-            set_property(TARGET ${_firmware_target} PROPERTY EXCLUDE_FROM_ALL TRUE)
-        endif()
-    endforeach()
-    add_custom_target(sim_requires_posix
-        COMMAND "${CMAKE_COMMAND}" -E echo "The wolfBoot simulator requires POSIX. Build it on Linux or WSL."
-        COMMAND "${CMAKE_COMMAND}" -E false
-        VERBATIM)
-    add_dependencies(wolfboothal sim_requires_posix)
-endif()
 
 #---------------------------------------------------------------------------------------------
 # SBOM generation (CycloneDX 1.6 + SPDX 2.3), shares the engine used by `make sbom`

@@ -39,6 +39,7 @@ def run_test(executable):
 
         run("init")
         run("verify")
+        print("TEST: Injecting simulated power failure (expected)", flush=True)
         run("powerfail", "0")
         run("verify_powerfail")
         with flash.open("rb") as contents:

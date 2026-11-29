@@ -78,34 +78,216 @@ Controls IntelliSense, environment variables, and the preset shown in the VS CMa
 
 ----
 
-### Visual Studio 2026 solution (Windows host tools)
+### Visual Studio 2026 solution (native simulator development)
 
-The complete simulator still requires POSIX. The native Windows flash HAL
-is available for isolated testing, but native firmware execution is not yet
-implemented.
-The Visual Studio solution retains the firmware projects for source browsing,
-while `keytools` builds the native Windows signing and key-generation tools.
+The `vs2026` preset builds the native Windows signing tools, `wolfboothal`,
+`wolfcrypt`, `wolfboot`, `public_key` and the simulator test application
+(`image`). `BUILD_IMAGE=OFF` remains the preset default for independent
+application/HAL development. Running `image.exe` directly is not a secure
+boot test. The experimental native authenticated PE launcher is available
+with an explicit `-DBUILD_IMAGE=ON` (see below).
 
 From Developer PowerShell for Visual Studio 2026 (CMake 4.2 or newer),
-in the wolfBoot repository root:
+in the wolfBoot repository root, use a new build directory:
 
 ```powershell
-cmake --preset vs2026
+cmake --preset vs2026 -B build-sim-app-windows
+cmake --build build-sim-app-windows --config Debug --target wolfboothal wolfboot image sign_host sim_flash_test
+cmake --build build-sim-app-windows --config Release --target wolfboothal wolfboot image sign_host sim_flash_test
 ```
 
-Open the generated `wolfBoot.sln` or `wolfBoot.slnx` in
-`IDE/VisualStudio2026/`. Select Debug or Release, then right-click `keytools`
-in Solution Explorer and select Build. The executables are in `IDE/VisualStudio2026/Debug/` or `IDE/VisualStudio2026/Release/`.
-`sign_host` and `keygen_build` are native executable projects. The unsupported
-simulator firmware projects are excluded from the default build.
-The existing `IDE/VisualStudio` directory and its signing keys are not changed.
+Open the generated `wolfBoot.sln` or `wolfBoot.slnx` in that directory.
+The old `sim_requires_posix` failure target is no longer generated. Do not
+edit the generated solution files. The earlier `IDE/VisualStudio` directory
+and its signing keys are not changed.
 
-For a runnable simulator, use native Ubuntu or WSL Bash instead:
+Test both configurations, from the repository root:
+
+```powershell
+foreach ($config in @('Debug', 'Release')) {
+    python tools/unit-tests/test-sim-flash.py "build-sim-app-windows/$config/sim_flash_test.exe"
+    if ($LASTEXITCODE -ne 0) { throw "Flash test failed: $config" }
+    python tools/unit-tests/test-sim-app.py "build-sim-app-windows/test-app/$config/image.exe" "build-sim-app-windows/$config/sign.exe" build-sim-app-windows/wolfboot_signing_private_key.der
+    if ($LASTEXITCODE -ne 0) { throw "Application test failed: $config" }
+}
+```
+
+The application runner signs temporary copies of the executable using the
+build's test key, creates disposable flash files, and tests version reads,
+update triggering, confirmation and persistent partition states. It checks
+that the application does not modify either firmware payload. No existing
+flash images or private keys are overwritten. Use only a development signing
+key. Without `--bootloader`, the test intentionally executes the application
+directly; it does not verify signatures or launch firmware from flash.
+
+The preset uses the internal flash geometry from `config/examples/sim.config`
+(256 KiB partitions, 4 KiB sectors), instead of the smaller historical CMake
+simulator geometry, to accommodate native host executables. The test runner
+assumes this layout, ED25519/SHA256 and write-once flash. Optional simulator
+configurations have not been ported to native Windows yet.
+
+### Native Windows simulator SBOM
+
+The `sbom`, `install-sbom` and `uninstall-sbom` targets are optional. With
+Visual Studio and the native simulator, the default capture uses the
+CMake-selected MSVC (or clang-cl) compiler, not a Unix `cc` executable.
+Python 3 is required. Use Developer PowerShell for the selected Visual
+Studio toolset, with the Windows SDK and CRT include paths available.
+
+The wolfBoot-specific `wolfboot_sbom_options` dependency preprocesses
+wolfCrypt `settings.h`, the build's generated `target.h` and
+`user_settings.h` using the simulator definitions. It writes a flat
+configuration header to `<build>/<config>/wolfboot-sbom-options.h` and
+passes it to the unchanged vendored driver through `OPTIONS_H`. The
+capture checks that the compiler retains macro definitions and that
+recorded object-like macros are still defined. MSVC's `/d1PP` is an
+undocumented option; if it is unsupported, or required derived settings
+are missing, SBOM generation fails rather than emitting an incomplete
+configuration. The capture is a source-level settings inventory for the
+standard preset, not a complete per-translation-unit compiler trace.
+
+From Developer PowerShell, in the repository root:
+
+```powershell
+python tools/unit-tests/test-sbom-msvc.py
+cmake --preset vs2026 -B build-sim-app-windows
+cmake --build build-sim-app-windows --config Debug --target sbom
+python tools/sbom/validate_sbom.py --name-prefix wolfboot --require-dep-version wolfssl --require-dep-version wolfcrypt (Get-ChildItem build-sim-app-windows -File -Filter 'wolfboot-*.json' | Select-Object -ExpandProperty FullName)
+cmake --build build-sim-app-windows --config Debug --target install-sbom
+cmake --build build-sim-app-windows --config Debug --target uninstall-sbom
+```
+
+For a new native MSVC simulator build, CMake defaults the install prefix to
+`<build>/sbom-install` rather than `C:/Program Files/wolfBoot`. This is also
+used by the optional SBOM install and uninstall targets; neither requires
+administrative privileges with a writable build directory. Explicit values
+of `CMAKE_INSTALL_PREFIX` are preserved, and other targets retain their
+existing defaults.
+
+An existing CMake build tree retains its cached prefix. If Visual Studio
+still uses `C:/Program Files/wolfBoot`, configure the same build directory
+with a local prefix (Developer PowerShell, repository root):
+
+```powershell
+cmake -S . -B IDE/VisualStudio.cmake "-DCMAKE_INSTALL_PREFIX=$($PWD.Path)/IDE/VisualStudio.cmake/sbom-install"
+cmake --build IDE/VisualStudio.cmake --config Debug --target install-sbom
+cmake --build IDE/VisualStudio.cmake --config Debug --target uninstall-sbom
+```
+
+Reopen the regenerated solution if Visual Studio prompts you to do so.
+This does not delete the build tree or its existing development signing key.
+CMake resolves the install prefix to an absolute path in the generated
+`cmake_install.cmake`, `CMakeCache.txt` and Visual Studio project files.
+These are local build artifacts, not portable source files. Do not commit
+them, the build directory, `CMakeUserPresets.json`, or development signing
+keys. Configure a new build directory after moving a checkout to a new
+location; do not edit generated install scripts to relocate a build.
+If a system-wide installation is intended, specify its prefix explicitly
+and use an account with permission to write there.
+
+The native SBOM depends on `public_key` when present so that the source
+inventory includes the generated public keystore; on a clean build this
+can generate a development signing key as usual. It includes the native
+bootloader executable's translation units when `BUILD_IMAGE=ON`, not the
+test application or a private signing key. The SBOM is source-set based,
+not a hash of the signed PE artifact. Output JSON names remain compatible
+with the existing SBOM convention; Debug and Release captures have
+separate headers, but the latest generation replaces the JSON documents
+at the build root. Generate or install configurations sequentially.
+
+If the compiler cannot preprocess the settings, check the selected SDK
+and Visual Studio environment. An explicitly configured `HOSTCC` remains
+an override for the existing GCC-compatible host-preprocessor route
+(e.g. an installed `clang.exe` or `gcc.exe`, not `cl.exe`). It may describe
+different compiler-dependent settings than native MSVC. No separate host
+compiler is required for the default native capture if `/d1PP` works.
+Other CMake configurations and the Makefile retain their existing route.
+
+The `Native Windows Simulator` GitHub Actions workflow runs the `vs2026`
+preset in independent Debug and Release jobs for both `BUILD_IMAGE=OFF`
+and `BUILD_IMAGE=ON`. Each job tests flash access and application execution,
+validates both SBOM formats, compares installed documents to the generated
+files, and confirms that uninstallation leaves the generated files intact.
+CI uses disposable development keys and does not upload them.
+
+### Experimental authenticated Windows PE simulator
+
+Use a fresh build tree in Developer PowerShell for Visual Studio 2026. Build
+Debug and Release sequentially: the configurations share one development
+keystore and signing key, but have separate executables and signed images.
+This option requires the standard internal-flash ED25519/SHA256 write-once
+configuration. It is an experimental native Windows development target, not
+production secure boot.
+
+```powershell
+cmake --preset vs2026 -B build-sim-pe-windows -DBUILD_IMAGE=ON
+if ($LASTEXITCODE -ne 0) { throw "Configure failed" }
+foreach ($config in @('Debug', 'Release')) {
+    cmake --build build-sim-pe-windows --config $config
+    if ($LASTEXITCODE -ne 0) { throw "Build failed: $config" }
+    cmake --build build-sim-pe-windows --config $config --target sim_flash_test
+    if ($LASTEXITCODE -ne 0) { throw "Flash test build failed: $config" }
+    python tools/unit-tests/test-sim-flash.py "build-sim-pe-windows/$config/sim_flash_test.exe"
+    if ($LASTEXITCODE -ne 0) { throw "Flash test failed: $config" }
+    python tools/unit-tests/test-sim-app.py "build-sim-pe-windows/test-app/$config/image.exe" "build-sim-pe-windows/$config/sign.exe" build-sim-pe-windows/wolfboot_signing_private_key.der --bootloader "build-sim-pe-windows/test-app/$config/wolfboot_sim.exe" --keygen "build-sim-pe-windows/$config/keygen.exe"
+    if ($LASTEXITCODE -ne 0) { throw "Authenticated boot test failed: $config" }
+}
+```
+
+The build generates `test-app/<config>/image_v1_signed.bin` in the build
+tree. The runner generates disposable flash files and tests real image
+integrity and signature verification, update, rollback, confirmation,
+rejection of tampered/truncated/oversized or wrong-key images, interrupted
+update recovery, native argument forwarding, exit status, exact PE size,
+invalid PE rejection and temporary-file cleanup. A signed PE must fit in the
+configured partition with room for the trailer. The runner does not overwrite
+existing flash images or keys. A Visual Studio debugger session requires a
+properly provisioned `internal_flash.dd` in its working directory.
+
+The Windows handoff uses the payload pointer and length from the verified
+BOOT image, not the remaining partition capacity. Unsigned and skip-verify
+configurations are refused. The launcher requires a trusted local temporary
+root on a fixed volume with persistent ACL support. It creates a randomly
+named directory with a protected current-user ACL, holds the directory open,
+creates a new executable, writes and checks the exact bytes and file identity,
+and retains a non-write/non-delete-shared read handle until the child exits.
+It calls `CreateProcessW` with an explicit executable path and the original
+command line, without a shell, and inherits only explicitly selected standard
+I/O handles. The child inherits the working directory and environment for
+flash access and normal runtime DLL resolution. The native Windows PE loader
+validates the executable format. The launcher attempts cleanup on all normal
+return paths and reports cleanup errors. A forced parent termination, child
+process descendants or an external open handle may leave temporary files.
+
+The host OS, parent temp directory and its ancestors, flash file, working
+directory, PATH, runtime DLLs and development key are trusted. Do not modify
+the flash concurrently or run untrusted host processes as the same user.
+The ACL, sharing and identity checks do not defend against the same account,
+privileged processes, malicious parent-directory reparse changes or DLL
+injection. This authenticates the firmware PE bytes, not Windows itself or
+all dynamically loaded DLLs. Debug CRT availability and Windows application
+control policies may affect process creation; do not disable antivirus or
+security controls. Native Windows validation is required before enabling this
+option by default. External flash, dual-bank, FIPS, wolfHSM, ELF scatter and
+other optional configurations remain outside this initial authenticated gate.
+
+For the complete POSIX simulator, use native Ubuntu or WSL Bash:
 
 ```bash
-cmake --preset sim -B build-sim-wsl
-cmake --build build-sim-wsl
+cmake --preset sim -B build-sim-app-linux \
+    -DWOLFBOOT_PARTITION_BOOT_ADDRESS=0x80000 \
+    -DWOLFBOOT_PARTITION_UPDATE_ADDRESS=0x100000 \
+    -DWOLFBOOT_PARTITION_SWAP_ADDRESS=0x180000 \
+    -DWOLFBOOT_PARTITION_SIZE=0x40000 \
+    -DWOLFBOOT_SECTOR_SIZE=0x1000
+cmake --build build-sim-app-linux
+python3 tools/unit-tests/test-sim-app.py build-sim-app-linux/test-app/image build-sim-app-linux/sign build-sim-app-linux/wolfboot_signing_private_key.der --bootloader build-sim-app-linux/test-app/wolfboot_sim
 ```
+
+The `--bootloader` option also tests authenticated boot, update, rollback,
+confirmation, image rejection and interrupted update recovery. Pass
+`--keygen build-sim-app-linux/keygen` to additionally test an unrelated key.
+On Windows use it only with the experimental `BUILD_IMAGE=ON` configuration.
 
 ### Simulator flash HAL regression
 
@@ -128,14 +310,15 @@ cmake --build build-sim-flash-windows --config Release --target sim_flash_test
 python tools/unit-tests/test-sim-flash.py build-sim-flash-windows/Release/sim_flash_test.exe
 ```
 
-The existing `vs2026` preset remains a host-tools configuration. Do not use
-`sim_flash_test` as a substitute for authenticated firmware boot testing. The
+Do not use `sim_flash_test` as a substitute for authenticated firmware boot
+testing. The
 Windows backend maps existing files with `CreateFileMappingW` and
 `MapViewOfFile`; partition addresses are based on the returned pointer, not a
 fixed virtual address. It flushes the mapped view and file at flash lock,
 boot preparation, reboot and injected power failure. This does not establish
 physical power-loss durability or production secure boot. Dual-bank register
-persistence, PE execution, and Windows FIPS/wolfHSM support are separate work.
+persistence and Windows FIPS/wolfHSM support are separate work. The
+experimental PE launcher is tested independently as described above.
 
 Native Ubuntu or WSL Bash (separate build directory):
 
@@ -241,7 +424,9 @@ Copy the file to `WOLFBOOT_ROOT` and remove the`.sample` suffix: `CMakeUserPrese
 It is critically important that none the names of a user preset do not conflict with regular presets.
 
 For instance, the sample extends and overrides some of the `stm32l4` settings,
-using LLVM clang on Windows, and prefixes ALL the names with `my-`:
+using LLVM clang on Windows, and prefixes ALL the names with `my-`.
+Replace the compiler path placeholders with the local toolchain locations
+in your untracked `CMakeUserPresets.json`:
 
 ```json
 {

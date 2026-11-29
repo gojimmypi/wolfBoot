@@ -218,6 +218,23 @@ endif()
 
 # set(ARM_GCC_BIN "")
 if (CMAKE_HOST_WIN32)
+    # Common installation roots are hints only. Do not assume Windows is on C:.
+    set(_PROGRAM_FILES_ROOTS "")
+    foreach(_program_files "$ENV{ProgramW6432}" "$ENV{ProgramFiles}" "$ENV{ProgramFiles\(x86\)}")
+        if(NOT "${_program_files}" STREQUAL "")
+            file(TO_CMAKE_PATH "${_program_files}" _program_files)
+            list(APPEND _PROGRAM_FILES_ROOTS "${_program_files}")
+        endif()
+    endforeach()
+    list(REMOVE_DUPLICATES _PROGRAM_FILES_ROOTS)
+    set(_VSWHERE "")
+    foreach(_program_files IN LISTS _PROGRAM_FILES_ROOTS)
+        if(EXISTS "${_program_files}/Microsoft Visual Studio/Installer/vswhere.exe")
+            set(_VSWHERE "${_program_files}/Microsoft Visual Studio/Installer/vswhere.exe")
+            break()
+        endif()
+    endforeach()
+
     # Optional: derive MSVC bin dirs from environment (if a VS Dev Prompt was used)
     set(_VC_HINTS "")
 
@@ -236,11 +253,12 @@ if (CMAKE_HOST_WIN32)
     # Visual Studio VisualGDB + MinGW Hints
     if(DETECT_VISUALGDB AND DETECT_MINGW AND USE_64BIT_LIBS)
         message(STATUS "Appending VisualGDB Hints")
+        if(NOT "$ENV{SystemDrive}" STREQUAL "")
+            list(APPEND HOST_CC_HINT_DIRECTORIES
+                        "$ENV{SystemDrive}/SysGCC/mingw64/bin"
+                        "$ENV{SystemDrive}/SysGCC/MinGW64/bin")
+        endif()
         list(APPEND HOST_CC_HINT_DIRECTORIES
-                    # VisualGDB / SysGCC MinGW (common system-wide)
-                    "C:/SysGCC/mingw64/bin"
-                    "C:/SysGCC/MinGW64/bin"
-
                     # VisualGDB user-local toolchains
                     "$ENV{LOCALAPPDATA}/VisualGDB/Toolchains/mingw64/bin"
                     "$ENV{LOCALAPPDATA}/VisualGDB/Toolchains/MinGW64/bin"
@@ -248,35 +266,34 @@ if (CMAKE_HOST_WIN32)
     endif()
 
     # Regular MinGW (Non-VisualGDB)
-    if(DETECT_MINGW AND USE_64BIT_LIBS)
-        message(STATUS "Appending VisualGDB Hints")
+    if(DETECT_MINGW AND USE_64BIT_LIBS AND NOT "$ENV{SystemDrive}" STREQUAL "")
+        message(STATUS "Appending MinGW Hints")
         list(APPEND HOST_CC_HINT_DIRECTORIES
-                    "C:/mingw64/bin"
-                    "C:/msys64/usr/bin"
+                    "$ENV{SystemDrive}/mingw64/bin"
+                    "$ENV{SystemDrive}/msys64/usr/bin"
         )
     endif()
 
     # Prefer environment if available (works from VS Dev Prompt / VS CMake)
     if (CMAKE_HOST_WIN32 AND DEFINED ENV{VCINSTALLDIR} AND DEFINED ENV{VCToolsVersion} AND USE_64BIT_LIBS)
         file(TO_CMAKE_PATH "$ENV{VCINSTALLDIR}" _VCINSTALLDIR)
-        set(_VCTOOLS "$_VCINSTALLDIR/Tools/MSVC/$ENV{VCToolsVersion}")
+        set(_VCTOOLS "${_VCINSTALLDIR}/Tools/MSVC/$ENV{VCToolsVersion}")
         list(APPEND HOST_CC_HINT_DIRECTORIES
                     "${_VCTOOLS}/bin/Hostx64/x64"
                     "${_VCTOOLS}/bin/Hostx86/x64"
         )
     endif()
 
-    set(_VSWHERE "C:/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe")
-    if (EXISTS "${_VSWHERE}")
-        execute_process(COMMAND "${_VSWHERE}" -latest -requires Microsoft.Component.MSBuild -property installationPath
+    if (NOT "${_VSWHERE}" STREQUAL "")
+        execute_process(COMMAND "${_VSWHERE}" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
                         OUTPUT_VARIABLE _VS_PATH OUTPUT_STRIP_TRAILING_WHITESPACE
         )
         if (_VS_PATH)
             # Find all versioned MSVC toolsets under this install, pick highest (natural sort)
             file(GLOB _MSVC_DIRS LIST_DIRECTORIES TRUE "${_VS_PATH}/VC/Tools/MSVC/*")
-            list(SORT _MSVC_DIRS COMPARE NATURAL ORDER DESCENDING)
-            list(GET _MSVC_DIRS 0 _MSVC_TOOLS)
-            if(USE_64BIT_LIBS)
+            if(_MSVC_DIRS AND USE_64BIT_LIBS)
+                list(SORT _MSVC_DIRS COMPARE NATURAL ORDER DESCENDING)
+                list(GET _MSVC_DIRS 0 _MSVC_TOOLS)
                 list(APPEND HOST_CC_HINT_DIRECTORIES
                             "${_MSVC_TOOLS}/bin/Hostx64/x64"
                             "${_MSVC_TOOLS}/bin/Hostx86/x64"
@@ -285,10 +302,8 @@ if (CMAKE_HOST_WIN32)
         endif()
     endif()
 
-    foreach(_root
-        "C:/Program Files/Microsoft Visual Studio/2022"
-        "C:/Program Files (x86)/Microsoft Visual Studio/2022")
-        file(GLOB _editions LIST_DIRECTORIES TRUE "${_root}/*")  # Enterprise/Professional/Community
+    foreach(_program_files IN LISTS _PROGRAM_FILES_ROOTS)
+        file(GLOB _editions LIST_DIRECTORIES TRUE "${_program_files}/Microsoft Visual Studio/2022/*")  # Enterprise/Professional/Community
         foreach(_ed ${_editions})
             message(STATUS "Found edition: ${_ed}")
             file(GLOB _msvc LIST_DIRECTORIES TRUE "${_ed}/VC/Tools/MSVC/*")
@@ -303,17 +318,14 @@ if (CMAKE_HOST_WIN32)
                 endif()
             endforeach() # version
         endforeach() # edition
-    endforeach() # root
+    endforeach() # program_files
 
     # LLVM Hints (listed last in 64 bit section: 32 or 64 bit?)
     if(DETECT_LLVM)
         message(STATUS "Appending LLVM Hints")
-        list(APPEND HOST_CC_HINT_DIRECTORIES
-                    # LLVM
-                    "C:/Program Files/LLVM/bin"
-
-                    # TODO include file code?
-        )
+        foreach(_program_files IN LISTS _PROGRAM_FILES_ROOTS)
+            list(APPEND HOST_CC_HINT_DIRECTORIES "${_program_files}/LLVM/bin")
+        endforeach()
     endif()
 
     #-----------------------------------------------------------------------------------------
@@ -331,11 +343,12 @@ if (CMAKE_HOST_WIN32)
     # Visual Studio VisualGDB + MinGW Hints, 32-Bit x86 only
     if(DETECT_VISUALGDB AND DETECT_MINGW AND USE_32BIT_LIBS)
         message(STATUS "Appending VisualGDB Hints")
+        if(NOT "$ENV{SystemDrive}" STREQUAL "")
+            list(APPEND HOST_CC_HINT_DIRECTORIES
+                        "$ENV{SystemDrive}/SysGCC/mingw32/bin"
+                        "$ENV{SystemDrive}/SysGCC/MinGW32/bin")
+        endif()
         list(APPEND HOST_CC_HINT_DIRECTORIES
-                    # VisualGDB / SysGCC MinGW (common system-wide)
-                    "C:/SysGCC/mingw32/bin"
-                    "C:/SysGCC/MinGW32/bin"
-
                     # VisualGDB user-local toolchains
                     "$ENV{LOCALAPPDATA}/VisualGDB/Toolchains/mingw32/bin"
                     "$ENV{LOCALAPPDATA}/VisualGDB/Toolchains/MinGW32/bin"
@@ -348,38 +361,29 @@ if (CMAKE_HOST_WIN32)
         list(APPEND HOST_CC_HINT_DIRECTORIES
                     # Environment-derived VS bin dirs if present
                     ${_VC_HINTS}
-
-                    # Visual Studio 2022 (all editions)
-                    "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/bin/Hostx64/x86"
-                    "C:/Program Files/Microsoft Visual Studio/2022/Professional/VC/Tools/MSVC/bin/Hostx64/x86"
-                    "C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/bin/Hostx64/x86"
-                    "C:/Program Files (x86)/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/bin/Hostx64/x86"
-                    "C:/Program Files (x86)/Microsoft Visual Studio/2022/Professional/VC/Tools/MSVC/bin/Hostx64/x86"
-                    "C:/Program Files (x86)/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/bin/Hostx64/x86"
         )
     endif()
 
     # Prefer environment if available (works from VS Dev Prompt / VS CMake)
     if (CMAKE_HOST_WIN32 AND DEFINED ENV{VCINSTALLDIR} AND DEFINED ENV{VCToolsVersion} AND USE_32BIT_LIBS)
         file(TO_CMAKE_PATH "$ENV{VCINSTALLDIR}" _VCINSTALLDIR)
-        set(_VCTOOLS "$_VCINSTALLDIR/Tools/MSVC/$ENV{VCToolsVersion}")
+        set(_VCTOOLS "${_VCINSTALLDIR}/Tools/MSVC/$ENV{VCToolsVersion}")
         list(APPEND HOST_CC_HINT_DIRECTORIES
                     "${_VCTOOLS}/bin/Hostx64/x86"
                     "${_VCTOOLS}/bin/Hostx86/x86"
         )
     endif()
 
-    set(_VSWHERE "C:/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe")
-    if (EXISTS "${_VSWHERE}")
-        execute_process(COMMAND "${_VSWHERE}" -latest -requires Microsoft.Component.MSBuild -property installationPath
+    if (NOT "${_VSWHERE}" STREQUAL "")
+        execute_process(COMMAND "${_VSWHERE}" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
                         OUTPUT_VARIABLE _VS_PATH OUTPUT_STRIP_TRAILING_WHITESPACE
         )
         if (_VS_PATH)
             # Find all versioned MSVC toolsets under this install, pick highest (natural sort)
             file(GLOB _MSVC_DIRS LIST_DIRECTORIES TRUE "${_VS_PATH}/VC/Tools/MSVC/*")
-            list(SORT _MSVC_DIRS COMPARE NATURAL ORDER DESCENDING)
-            list(GET _MSVC_DIRS 0 _MSVC_TOOLS)
-            if(USE_32BIT_LIBS)
+            if(_MSVC_DIRS AND USE_32BIT_LIBS)
+                list(SORT _MSVC_DIRS COMPARE NATURAL ORDER DESCENDING)
+                list(GET _MSVC_DIRS 0 _MSVC_TOOLS)
                 list(APPEND HOST_CC_HINT_DIRECTORIES
                             "${_MSVC_TOOLS}/bin/Hostx64/x86"
                             "${_MSVC_TOOLS}/bin/Hostx86/x86"
@@ -388,10 +392,8 @@ if (CMAKE_HOST_WIN32)
         endif()
     endif()
 
-    foreach(_root
-        "C:/Program Files/Microsoft Visual Studio/2022"
-        "C:/Program Files (x86)/Microsoft Visual Studio/2022")
-        file(GLOB _editions LIST_DIRECTORIES TRUE "${_root}/*")  # Enterprise/Professional/Community
+    foreach(_program_files IN LISTS _PROGRAM_FILES_ROOTS)
+        file(GLOB _editions LIST_DIRECTORIES TRUE "${_program_files}/Microsoft Visual Studio/2022/*")  # Enterprise/Professional/Community
         foreach(_ed ${_editions})
             message(STATUS "Found edition: ${_ed}")
             file(GLOB _msvc LIST_DIRECTORIES TRUE "${_ed}/VC/Tools/MSVC/*")
@@ -406,7 +408,7 @@ if (CMAKE_HOST_WIN32)
                 endif()
             endforeach() # version
         endforeach() # edition
-    endforeach() # root
+    endforeach() # program_files
 
     #-----------------------------------------------------------------------------------------
     message(STATUS "Assembled HOST_CC_HINT_DIRECTORIES contents:")

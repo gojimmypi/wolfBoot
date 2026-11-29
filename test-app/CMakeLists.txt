@@ -104,28 +104,38 @@ set(WOLFBOOT_LSCRIPT ${CMAKE_CURRENT_BINARY_DIR}/wolfboot_${WOLFBOOT_TARGET}.ld)
 get_filename_component(APP_LSCRIPT ${APP_LSCRIPT_TEMPLATE} NAME)
 set(APP_LSCRIPT ${CMAKE_CURRENT_BINARY_DIR}/${APP_LSCRIPT})
 
-# generate linker script for bootloader; an absolute user-provided template
-# is used as-is, relative ones are resolved against the source directory
-if(IS_ABSOLUTE ${WOLFBOOT_LSCRIPT_TEMPLATE})
-    set(WOLFBOOT_LSCRIPT_SRC ${WOLFBOOT_LSCRIPT_TEMPLATE})
+# Native Windows executables use the Visual Studio linker, not GNU scripts.
+if(WOLFBOOT_MSVC_SIM)
+    if(BUILD_IMAGE)
+        gen_wolfboot_platform_target(${PLATFORM_NAME} "")
+        target_compile_definitions(wolfboot_${PLATFORM_NAME} PRIVATE WOLFBOOT_SIM_NATIVE_PE)
+        set_property(TARGET wolfboot_${PLATFORM_NAME} PROPERTY VS_DEBUGGER_WORKING_DIRECTORY
+            "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>")
+    endif()
 else()
-    set(WOLFBOOT_LSCRIPT_SRC ${CMAKE_SOURCE_DIR}/${WOLFBOOT_LSCRIPT_TEMPLATE})
-endif()
-configure_file(${WOLFBOOT_LSCRIPT_SRC} ${WOLFBOOT_LSCRIPT})
+    # generate linker script for bootloader; an absolute user-provided template
+    # is used as-is, relative ones are resolved against the source directory
+    if(IS_ABSOLUTE ${WOLFBOOT_LSCRIPT_TEMPLATE})
+        set(WOLFBOOT_LSCRIPT_SRC ${WOLFBOOT_LSCRIPT_TEMPLATE})
+    else()
+        set(WOLFBOOT_LSCRIPT_SRC ${CMAKE_SOURCE_DIR}/${WOLFBOOT_LSCRIPT_TEMPLATE})
+    endif()
+    configure_file(${WOLFBOOT_LSCRIPT_SRC} ${WOLFBOOT_LSCRIPT})
 
-# generate linker script for app
-configure_file(${APP_LSCRIPT_TEMPLATE} ${APP_LSCRIPT})
+    # generate linker script for app
+    configure_file(${APP_LSCRIPT_TEMPLATE} ${APP_LSCRIPT})
 
-if(WOLFBOOT_TARGET STREQUAL "sim")
-    # create bootloader for platform
-    gen_wolfboot_platform_target(${PLATFORM_NAME} "")
-else()
-    add_library(bootloader_linker_script INTERFACE)
-    target_link_options(bootloader_linker_script INTERFACE -T${WOLFBOOT_LSCRIPT} -Wl,-Map=wolfboot.map)
+    if(WOLFBOOT_TARGET STREQUAL "sim")
+        # create bootloader for platform
+        gen_wolfboot_platform_target(${PLATFORM_NAME} "")
+    else()
+        add_library(bootloader_linker_script INTERFACE)
+        target_link_options(bootloader_linker_script INTERFACE -T${WOLFBOOT_LSCRIPT} -Wl,-Map=wolfboot.map)
 
-    # create bootloader for platform
-    gen_wolfboot_platform_target(${PLATFORM_NAME} bootloader_linker_script)
-endif()
+        # create bootloader for platform
+        gen_wolfboot_platform_target(${PLATFORM_NAME} bootloader_linker_script)
+    endif()
+endif() # WOLFBOOT_MSVC_SIM
 
 if(BUILD_TEST_APPS)
     message(STATUS "Building wolfBoot test apps")
@@ -265,10 +275,16 @@ if(BUILD_TEST_APPS)
     target_compile_definitions(image PRIVATE TARGET_${WOLFBOOT_TARGET}
                                                 ${TEST_APP_COMPILE_DEFINITIONS} ${WOLFBOOT_DEFS_PUBLIC})
 
-    target_compile_options(image PRIVATE -Wall -Wstack-usage=1024 -ffreestanding -Wno-unused -fomit-frame-pointer
-                                            -nostartfiles)
+    if(NOT WOLFBOOT_MSVC_SIM)
+        target_compile_options(image PRIVATE -Wall -Wstack-usage=1024 -ffreestanding -Wno-unused -fomit-frame-pointer
+                                                -nostartfiles)
+    endif()
 
-    if(WOLFBOOT_TARGET STREQUAL "sim")
+    if(WOLFBOOT_MSVC_SIM)
+        # Direct execution remains useful for independent application testing.
+        set_property(TARGET image PROPERTY VS_DEBUGGER_WORKING_DIRECTORY
+            "${CMAKE_BINARY_DIR}/test-app/$<CONFIG>")
+    elseif(WOLFBOOT_TARGET STREQUAL "sim")
         target_link_options(image PRIVATE -Wl,-gc-sections -Wl,-Map=image.map)
     else()
         target_link_options(image PRIVATE -T${APP_LSCRIPT} -Wl,-gc-sections -Wl,-Map=image.map -ffreestanding -nostartfiles)
@@ -283,7 +299,7 @@ if(BUILD_TEST_APPS)
         set(${PLATFORM_NAME}_BOOT_ADDRESS ${WOLFBOOT_PARTITION_BOOT_ADDRESS} CACHE INTERNAL "")
 
         gen_wolfboot_factory_image(${PLATFORM_NAME} image)
-    else()
+    elseif(NOT WOLFBOOT_MSVC_SIM OR BUILD_IMAGE)
         gen_wolfboot_signed_image(image)
     endif()
 endif()

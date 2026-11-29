@@ -29,6 +29,9 @@
 #include <stdio.h>
 #ifdef _WIN32
 #include "sim_flash_windows.h"
+#ifdef WOLFBOOT_SIM_NATIVE_PE
+#include "sim_exec_windows.h"
+#endif
 #else
 #include <sys/mman.h>
 #include <sys/stat.h>
@@ -654,7 +657,10 @@ int hal_flash_erase(uintptr_t address, int len)
 #endif
     /* implicit cast abide compiler warning */
     wolfBoot_printf( "hal_flash_erase addr %p len %d\n", (void*)address, len);
-    if (address == erasefail_address + WOLFBOOT_PARTITION_BOOT_ADDRESS) {
+    if (erasefail_address != UINT32_MAX &&
+            address >= (uintptr_t)WOLFBOOT_PARTITION_BOOT_ADDRESS &&
+            address - (uintptr_t)WOLFBOOT_PARTITION_BOOT_ADDRESS ==
+                (uintptr_t)erasefail_address) {
         wolfBoot_printf( "POWER FAILURE\n");
         /* Corrupt page */
         memset((void*)address, 0xEE, len);
@@ -936,6 +942,26 @@ file_error:
 }
 #endif
 
+#ifdef WOLFBOOT_SIM_NATIVE_PE
+void hal_sim_boot_authenticated(const uint32_t *app_offset, uint32_t app_size)
+{
+    uintptr_t address = (uintptr_t)app_offset;
+    DWORD status;
+
+    if (!flashLocked || !extFlashLocked ||
+            address != (uintptr_t)WOLFBOOT_PARTITION_BOOT_ADDRESS + IMAGE_HEADER_SIZE ||
+            app_size == 0 || app_size > WOLFBOOT_PARTITION_SIZE - IMAGE_HEADER_SIZE ||
+            !sim_internal_contains(address, app_size)) {
+        wolfBoot_printf("Invalid authenticated simulator boot span or flash state\n");
+        exit(1);
+    }
+    if (sim_exec_windows((const uint8_t *)app_offset, app_size, &status) != 0)
+        exit(1);
+    /* Preserve the full native process exit status after normal CRT cleanup. */
+    exit((int)status);
+}
+#endif
+
 void do_boot(const uint32_t *app_offset)
 {
 #ifndef _WIN32
@@ -953,8 +979,8 @@ void do_boot(const uint32_t *app_offset)
     }
 
 #ifdef _WIN32
-    /* The authenticated PE launcher is the next simulator increment. */
-    wolfBoot_printf("Native Windows simulator executable launch is not implemented\n");
+    /* A pointer alone is not sufficient to authorize native execution. */
+    wolfBoot_printf("Native Windows simulator requires an authenticated image span\n");
 #elif defined(__APPLE__)
     typedef int (*main_entry)(int, char**, char**, char**);
     NSObjectFileImage fileImage = NULL;
