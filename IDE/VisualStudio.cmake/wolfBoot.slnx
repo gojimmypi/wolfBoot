@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Solution>
+	<Configurations>
+		<BuildType Name="Debug"/>
+		<BuildType Name="Release"/>
+		<BuildType Name="MinSizeRel"/>
+		<BuildType Name="RelWithDebInfo"/>
+		<Platform Name="x64"/>
+	</Configurations>
+	<Project Path="ALL_BUILD.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="9c91cb0d-c534-33ea-8bb2-c5dd955b401f">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="keygen_build.vcxproj"/>
+		<BuildDependency Project="keytools.vcxproj"/>
+		<BuildDependency Project="sign_host.vcxproj"/>
+		<Build Solution="Debug|*" Project="false"/>
+		<Build Solution="Release|*" Project="false"/>
+		<Build Solution="MinSizeRel|*" Project="false"/>
+		<Build Solution="RelWithDebInfo|*" Project="false"/>
+	</Project>
+	<Project Path="ZERO_CHECK.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="21d3ab71-d3a9-3144-8b9f-bb014b77b7e0"/>
+	<Project Path="binAssemble.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="eac942bc-6c7f-38ed-aaa6-f046245f2fcd">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<Build Solution="Debug|*" Project="false"/>
+		<Build Solution="Release|*" Project="false"/>
+		<Build Solution="MinSizeRel|*" Project="false"/>
+		<Build Solution="RelWithDebInfo|*" Project="false"/>
+	</Project>
+	<Project Path="install-sbom.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="b2db4523-48d1-37fd-ac1f-d1f056638c8f">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="sbom.vcxproj"/>
+		<Build Solution="Debug|*" Project="false"/>
+		<Build Solution="Release|*" Project="false"/>
+		<Build Solution="MinSizeRel|*" Project="false"/>
+		<Build Solution="RelWithDebInfo|*" Project="false"/>
+	</Project>
+	<Project Path="keygen_build.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="907d806a-c4b5-3a09-b482-94da5c045ab2">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="keystore.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="c19adde0-dc81-3a68-930c-1c0d74ea6ee8">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="keygen_build.vcxproj"/>
+	</Project>
+	<Project Path="keytools.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="3d8a2e6f-0139-3e03-b20b-6ca6e746fe33">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="keygen_build.vcxproj"/>
+		<BuildDependency Project="sign_host.vcxproj"/>
+	</Project>
+	<Project Path="public_key.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="093da7ac-c294-3984-83f7-de495e80c297">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="keygen_build.vcxproj"/>
+		<BuildDependency Project="keystore.vcxproj"/>
+	</Project>
+	<Project Path="sbom.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="05ef41da-f3b9-35b0-9018-3ff971db5995">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="sign_host.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="7e848906-7058-3ff5-ac33-734fe9da9086" DefaultStartup="true">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="sim_requires_posix.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="a6d38f44-71b0-3d43-95c5-aa49c626970a">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="uninstall-sbom.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="b7fe2fb0-77b2-307b-8d47-f28a7aa3d8ee">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<Build Solution="Debug|*" Project="false"/>
+		<Build Solution="Release|*" Project="false"/>
+		<Build Solution="MinSizeRel|*" Project="false"/>
+		<Build Solution="RelWithDebInfo|*" Project="false"/>
+	</Project>
+	<Project Path="wolfboot.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="8c528246-0c2c-34c8-87fe-2388a05d2379">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="wolfboothal.vcxproj"/>
+		<BuildDependency Project="lib/wolfcrypt.vcxproj"/>
+	</Project>
+	<Project Path="wolfboothal.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="7ac89e90-dd87-37ca-abe8-1bea2218866b">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="sim_requires_posix.vcxproj"/>
+	</Project>
+	<Project Path="lib/wolfcrypt.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="e7601ebd-1a0b-3727-8df1-f795b1d43683">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+</Solution>

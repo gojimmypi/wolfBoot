@@ -88,9 +88,15 @@ project(wolfBoot)
 #---------------------------------------------------------------------------------------------
 #---------------------------------------------------------------------------------------------
 
-# Simulator target is POSIX-only (uses sys/mman.h, etc.)
-if(MSVC AND (DEFINED WOLFBOOT_TARGET) AND (WOLFBOOT_TARGET STREQUAL "sim"))
-    message(FATAL_ERROR "TARGET_sim is POSIX-only. Use a device preset (e.g. stm32h7) or build the sim on Linux/WSL/MinGW.")
+# The simulator is POSIX-only, but its host tools can be built with MSVC.
+# Keep the firmware projects available for browsing in the generated solution.
+set(WOLFBOOT_MSVC_SIM OFF)
+if(MSVC AND WOLFBOOT_TARGET STREQUAL "sim")
+    if(BUILD_IMAGE OR BUILD_TEST_APPS)
+        message(FATAL_ERROR "TARGET_sim is POSIX-only. Use the vs2026 preset for Windows host tools, or build the simulator on Linux/WSL/MinGW.")
+    endif()
+    set(WOLFBOOT_MSVC_SIM ON)
+    message(STATUS "MSVC simulator configuration: building native host tools only")
 endif()
 
 include(cmake/functions.cmake)
@@ -109,12 +115,12 @@ if(CMAKE_HOST_WIN32 AND DETECT_VS2022)
 endif()
 
 # If not VisualGDB, perhaps ST CubeIDE?
-if(DETECT_CUBEIDE AND NOT FOUND_HAL_BASE)
+if(DETECT_CUBEIDE AND NOT FOUND_HAL_BASE AND NOT WOLFBOOT_MSVC_SIM)
     include(cmake/cube_ide_config.cmake)
 endif()
 
 # If still not found, download:
-if(NOT FOUND_HAL_BASE AND ENABLE_HAL_DOWNLOAD)
+if(NOT FOUND_HAL_BASE AND ENABLE_HAL_DOWNLOAD AND NOT WOLFBOOT_MSVC_SIM)
     if(WOLFBOOT_TARGET MATCHES "^stm32")
         include(cmake/stm32_hal_download.cmake)
     else()
@@ -142,7 +148,11 @@ if (CMAKE_HOST_WIN32)
     # Prefer gcc/clang on Windows so POSIX-y headers (unistd.h) are available.
     message(STATUS "Tip: If find_program cannot find HOST_CC (not in path?), try launching from VS2022 dev prompt or edit path.")
     message(STATUS "ARM_GCC_BIN=${ARM_GCC_BIN}")
-    if(DEFINED HOST_CC AND EXISTS "${HOST_CC}")
+    if(WOLFBOOT_MSVC_SIM)
+        # Use the compiler selected by the Visual Studio generator, not an
+        # older Visual Studio installation found by the host compiler search.
+        set(HOST_CC "${CMAKE_C_COMPILER}" CACHE FILEPATH "Native host compiler" FORCE)
+    elseif(DEFINED HOST_CC AND EXISTS "${HOST_CC}")
         message(STATUS "HOST_CC already defined, not using HOST_CC_HINT_DIRECTORIES")
         message(STATUS "Using preset HOST_CC: ${HOST_CC}")
     else()
@@ -363,6 +373,7 @@ if(CMAKE_HOST_WIN32 AND  (HOST_IS_MSVC OR HOST_CC MATCHES [[(^|[/\\])clang(\.exe
 endif() # Windows Host Shim
 
 include_directories(
+    ${CMAKE_CURRENT_BINARY_DIR} # prioritize own generated target.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include
     ${CMAKE_CURRENT_SOURCE_DIR}/lib/wolfssl
 )
@@ -1340,6 +1351,44 @@ list(APPEND KEYTOOL_FLAGS
 )
 
 
+# Native Visual Studio projects use CMake's compiler and linker integration.
+# Each executable has one owning project and configuration-specific objects.
+if(WOLFBOOT_MSVC_SIM)
+    add_executable(sign_host tools/keytools/sign.c ${KEYTOOL_SOURCES_ABS})
+    add_executable(keygen_build tools/keytools/keygen.c ${KEYTOOL_SOURCES_ABS})
+    set_target_properties(sign_host PROPERTIES OUTPUT_NAME sign)
+    set_target_properties(keygen_build PROPERTIES OUTPUT_NAME keygen)
+
+    foreach(_tool IN ITEMS sign_host keygen_build)
+        if(MSVC)
+            target_compile_definitions(${_tool} PRIVATE
+                NOMINMAX
+                _CRT_DECLARE_NONSTDC_NAMES=1
+                WOLFSSL_HAVE_MIN
+                WOLFSSL_HAVE_MAX
+            )
+        endif()
+        target_include_directories(${_tool} BEFORE PRIVATE
+            "${HOST_SHIM_DIR}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/keytools"
+            "${CMAKE_CURRENT_SOURCE_DIR}/lib/wolfssl"
+            "${CMAKE_CURRENT_SOURCE_DIR}/include"
+            "${CMAKE_CURRENT_BINARY_DIR}")
+        target_compile_options(${_tool} PRIVATE
+            ${HOST_DEFS} ${SIGN_DEFS}
+            /Umin /Umax /USIGN /UHASH /TC /Zc:preprocessor)
+        target_link_libraries(${_tool} PRIVATE Advapi32)
+        set_target_properties(${_tool} PROPERTIES
+            MSVC_RUNTIME_LIBRARY "MultiThreadedDLL"
+            RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
+    endforeach()
+
+    add_custom_target(keytools ALL)
+    add_dependencies(keytools sign_host keygen_build)
+    set(SIGN_TOOL "$<TARGET_FILE:sign_host>" CACHE INTERNAL "")
+    set(KEYGEN_TOOL "$<TARGET_FILE:keygen_build>" CACHE INTERNAL "")
+    set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT sign_host)
+else()
 #---------------------------------------------------------------------------------------------
 # sign tool
 #---------------------------------------------------------------------------------------------
@@ -1394,11 +1443,10 @@ endif()
                 ${KEYTOOL_SOURCES_ABS}
                 ${HOST_OUT}$<SHELL_PATH:${SIGN_TOOL}>
                 ${HOST_LINK_FLAG} ${HOST_LINK_LIBS}
+        DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tools/keytools/sign.c ${KEYTOOL_SOURCES_ABS}
         WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
         COMMENT "Building signing tool"
     )
-
-add_custom_target(keytools ALL DEPENDS ${SIGN_TOOL} ${KEYGEN_TOOL})
 
 set_target_properties(sign_host PROPERTIES
     IMPORTED_LOCATION_DEBUG   "${SIGN_TOOL}"
@@ -1429,13 +1477,17 @@ add_custom_command(
             ${KEYTOOL_SOURCES_ABS}
             ${HOST_OUT}$<SHELL_PATH:${KEYGEN_TOOL}>
             ${HOST_LINK_FLAG} ${HOST_LINK_LIBS}
+    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tools/keytools/keygen.c ${KEYTOOL_SOURCES_ABS}
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
     COMMENT "Building keygen tool"
 )
 
 add_custom_target(keygen_build DEPENDS ${KEYGEN_TOOL})
+add_custom_target(keytools ALL DEPENDS ${SIGN_TOOL})
 add_dependencies(keytools keygen_build)
 set(KEYGEN_TOOL ${KEYGEN_TOOL} CACHE INTERNAL "")
+
+endif() # WOLFBOOT_MSVC_SIM
 
 list(APPEND WOLFBOOT_INCLUDE_DIRS ${WOLFBOOT_ROOT} ${WOLFBOOT_ROOT}/include)
 
@@ -1560,7 +1612,8 @@ target_include_directories(target BEFORE INTERFACE
 #---------------------------------------------------------------------------------------------
 set(KEYSTORE ${CMAKE_CURRENT_BINARY_DIR}/keystore.c)
 if(NOT SIGN STREQUAL "NONE")
-    add_custom_target(keystore DEPENDS ${KEYGEN_TOOL} ${KEYSTORE})
+    add_custom_target(keystore DEPENDS ${KEYSTORE})
+    add_dependencies(keystore keygen_build)
 
     # generate keystore.c if it does not already exist
     message(STATUS "Will generate fresh: ${KEYSTORE}")
@@ -1574,7 +1627,7 @@ if(NOT SIGN STREQUAL "NONE")
                 --no-overwrite
                 -g ${WOLFBOOT_SIGNING_PRIVATE_KEY}
                 -keystoreDir ${CMAKE_CURRENT_BINARY_DIR}
-        DEPENDS ${KEYGEN_TOOL}
+        DEPENDS keygen_build ${KEYGEN_TOOL}
         WORKING_DIRECTORY ${WOLFBOOT_ROOT}
         COMMENT "Generating keystore.c and signing private key"
         VERBATIM
@@ -1586,9 +1639,8 @@ if(NOT SIGN STREQUAL "NONE")
     target_include_directories(public_key PRIVATE include)
     target_link_libraries(public_key target)
 
-    # Ensure the tool exists before anything tries to build public_key,
-    # and also make the explicit custom target a dependency if you like:
-    add_dependencies(public_key keygen_build keystore)
+    # The keystore target owns generation and depends on keygen_build.
+    add_dependencies(public_key keystore)
 endif()
 
 # generate libwolfboot
@@ -1616,8 +1668,10 @@ if(HOST_IS_MSVC) # Some VS2022 helpers
     endforeach()
 
     message(STATUS "WOLFSSL_TGT=${WOLFSSL_TGT}")
-    add_dependencies(sign_host ${WOLFSSL_TGT})
-    add_dependencies(sign_host keytools)
+    if(NOT WOLFBOOT_MSVC_SIM)
+        add_dependencies(sign_host ${WOLFSSL_TGT})
+        add_dependencies(sign_host keytools)
+    endif()
 
     if(MSVC)
         message(STATUS "Found MSVC")
@@ -1637,6 +1691,21 @@ if(HOST_IS_MSVC) # Some VS2022 helpers
     set_property(TARGET sign_host PROPERTY VS_DEBUGGER_WORKING_DIRECTORY
                         "${CMAKE_CURRENT_BINARY_DIR}")
 endif() # HOST_IS_MSVC VS2022 helpers
+
+# Keep the firmware projects in Solution Explorer, but exclude them from
+# ALL_BUILD on MSVC. Explicit simulator builds fail with a useful diagnostic.
+if(WOLFBOOT_MSVC_SIM)
+    foreach(_firmware_target IN ITEMS wolfboot wolfboothal ${WOLFSSL_TGT} public_key)
+        if(TARGET ${_firmware_target})
+            set_property(TARGET ${_firmware_target} PROPERTY EXCLUDE_FROM_ALL TRUE)
+        endif()
+    endforeach()
+    add_custom_target(sim_requires_posix
+        COMMAND "${CMAKE_COMMAND}" -E echo "The wolfBoot simulator requires POSIX. Build it on Linux or WSL."
+        COMMAND "${CMAKE_COMMAND}" -E false
+        VERBATIM)
+    add_dependencies(wolfboothal sim_requires_posix)
+endif()
 
 #---------------------------------------------------------------------------------------------
 # SBOM generation (CycloneDX 1.6 + SPDX 2.3), shares the engine used by `make sbom`

@@ -34,6 +34,14 @@
 #include <unistd.h>
 #include <errno.h>
 
+ /* Compile the temporary executable fallback only for simulator
+  * configurations that normally use memfd_create(). Availability
+  * of memfd_create() is determined at runtime using ENOSYS.
+  */
+#if !defined(__APPLE__) && !defined(WOLFBOOT_ELF_FLASH_SCATTER)
+#include <sys/wait.h>
+#endif
+
 #ifdef __APPLE__
 #include <mach-o/loader.h>
 #include <mach-o/nlist.h>
@@ -684,6 +692,93 @@ static int find_epc(void *base, struct entry_point_command **entry)
 }
 #endif
 
+#if !defined(__APPLE__) && !defined(WOLFBOOT_ELF_FLASH_SCATTER)
+/* Execute the verified test application on hosts without memfd_create(),
+ * such as WSL 1. Use a temporary file only in the host simulator. */
+static void sim_exec_temp(const void *image, size_t size,
+                          char **argv, char **envp)
+{
+    char path[] = "/tmp/wolfboot-sim-XXXXXX";
+    const uint8_t *data = image;
+    size_t written = 0;
+    ssize_t count;
+    int fd;
+    int status;
+    pid_t child;
+    pid_t result;
+
+    fd = mkstemp(path);
+    if (fd < 0) {
+        perror("mkstemp test-app");
+        exit(1);
+    }
+
+    while (written < size) {
+        count = write(fd, data + written, size - written);
+        if (count < 0 && errno == EINTR)
+            continue;
+        if (count <= 0) {
+            if (count == 0)
+                errno = EIO;
+            goto file_error;
+        }
+        written += (size_t)count;
+    }
+
+    /* Only the current user may read or execute the temporary image. */
+    if (fchmod(fd, S_IRUSR | S_IXUSR) != 0)
+        goto file_error;
+
+    /* Close the writable descriptor before executing the image. */
+    if (close(fd) != 0) {
+        fd = -1;
+        goto file_error;
+    }
+    fd = -1;
+
+    /* Keep a parent process to remove the file after the app exits. */
+    fflush(stdout);
+    child = fork();
+    if (child < 0)
+        goto file_error;
+
+    if (child == 0) {
+        execve(path, argv, envp);
+        perror("execve test-app");
+        _exit(126);
+    }
+
+    do {
+        result = waitpid(child, &status, 0);
+    } while (result < 0 && errno == EINTR);
+
+    if (result < 0)
+        goto file_error;
+
+    if (unlink(path) != 0) {
+        perror("unlink temporary test-app");
+        exit(1);
+    }
+
+    /* Preserve the application exit code for the simulator tests. */
+    if (WIFEXITED(status))
+        exit(WEXITSTATUS(status));
+
+    if (WIFSIGNALED(status))
+        exit(128 + WTERMSIG(status));
+
+    exit(1);
+
+file_error:
+    perror("temporary test-app");
+    if (fd >= 0)
+        close(fd);
+    if (unlink(path) != 0)
+        perror("unlink temporary test-app");
+    exit(1);
+}
+#endif
+
 void do_boot(const uint32_t *app_offset)
 {
     int ret;
@@ -751,7 +846,12 @@ void do_boot(const uint32_t *app_offset)
     int fd = sim_memfd_create("test_app", 0);
     size_t wret;
     if (fd == -1) {
-        wolfBoot_printf( "memfd error\n");
+        if (errno == ENOSYS) {
+            wolfBoot_printf("memfd unavailable; using temporary executable\n");
+            sim_exec_temp(app_offset, app_size, main_argv, envp);
+        }
+
+        perror("memfd_create");
         exit(-1);
     }
 

@@ -31,7 +31,7 @@ set(_sbom_defs ${WOLFBOOT_DEFS} ${WOLFBOOT_DEFS_PUBLIC} ${USER_SETTINGS} ${SIGN_
 # how this route used to describe a different configuration than the Makefile
 # for the same bootloader. Mirrors SBOM_SETTINGS_H / SBOM_INCLUDE_DIRS there.
 set(_sbom_settings_h ${WOLFBOOT_ROOT}/lib/wolfssl/wolfssl/wolfcrypt/settings.h)
-set(_sbom_include_dirs ${WOLFBOOT_ROOT}/include ${WOLFBOOT_ROOT}/lib/wolfssl)
+set(_sbom_include_dirs "${CMAKE_CURRENT_BINARY_DIR}" ${WOLFBOOT_ROOT}/include ${WOLFBOOT_ROOT}/lib/wolfssl)
 
 # The product description below must stay in step with the SBOM_* block of the
 # Makefile. Both routes describe the same bootloader, so a customer must not

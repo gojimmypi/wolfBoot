@@ -237,4 +237,12 @@ if(WOLFBOOT_SMALL_STACK)
     target_compile_definitions(wolfcrypt PRIVATE WOLFBOOT_SMALL_STACK XMALLOC_USER)
 endif()
 
-target_compile_options(wolfcrypt PRIVATE -Wno-unused -Wno-array-bounds)
+if(MSVC)
+    target_compile_definitions(wolfcrypt PRIVATE
+        NOMINMAX
+        _CRT_DECLARE_NONSTDC_NAMES=0
+    )
+else()
+    target_compile_options(wolfcrypt PRIVATE -Wno-unused -Wno-array-bounds)
+endif()
+

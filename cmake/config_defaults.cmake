@@ -185,11 +185,11 @@ set(_has_var "HAS_${WOLFBOOT_TARGET}")
 # Where should configuration values come from?
 #   dot     : parse .config via load_dot_config()
 #   preset  : use cacheVariables from CMakePresets.json
-if( EXISTS "./.config")
+if(NOT DEFINED WOLFBOOT_CONFIG_MODE AND EXISTS "${CMAKE_SOURCE_DIR}/.config")
     message(STATUS "Found a .config file, will parse")
     set(WOLFBOOT_CONFIG_MODE "dot" CACHE STRING "Config source: dot or preset")
     set_property(CACHE WOLFBOOT_CONFIG_MODE PROPERTY STRINGS dot preset)
-else()
+elseif(NOT EXISTS "${CMAKE_SOURCE_DIR}/.config")
     message(STATUS "No .config file found.")
 endif()
 

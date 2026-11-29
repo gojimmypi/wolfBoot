@@ -78,6 +78,33 @@ Controls IntelliSense, environment variables, and the preset shown in the VS CMa
 
 ----
 
+### Visual Studio 2026 solution (Windows host tools)
+
+The simulator requires POSIX and cannot run as a native MSVC application.
+The Visual Studio solution retains the firmware projects for source browsing,
+while `keytools` builds the native Windows signing and key-generation tools.
+
+From Developer PowerShell for Visual Studio 2026 (CMake 4.2 or newer),
+in the wolfBoot repository root:
+
+```powershell
+cmake --preset vs2026
+```
+
+Open the generated `wolfBoot.sln` or `wolfBoot.slnx` in
+`IDE/VisualStudio2026/`. Select Debug or Release, then right-click `keytools`
+in Solution Explorer and select Build. The executables are in `IDE/VisualStudio2026/Debug/` or `IDE/VisualStudio2026/Release/`.
+`sign_host` and `keygen_build` are native executable projects. The unsupported
+simulator firmware projects are excluded from the default build.
+The existing `IDE/VisualStudio` directory and its signing keys are not changed.
+
+For a runnable simulator, use native Ubuntu or WSL Bash instead:
+
+```bash
+cmake --preset sim -B build-sim-wsl
+cmake --build build-sim-wsl
+```
+
 ### Build with cmake using `.config` files
 
 Presets are preferred instead of `.config`, see below.

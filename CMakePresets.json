@@ -39,6 +39,23 @@
       }
     },
     {
+      "name": "vs2026",
+      "displayName": "Visual Studio 2026 (native host tools)",
+      "inherits": "sim",
+      "generator": "Visual Studio 18 2026",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/IDE/VisualStudio2026",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {
+        "BUILD_IMAGE": "OFF",
+        "BUILD_TEST_APPS": "OFF"
+      }
+    },
+    {
       "name": "base_build",
       "description": "Basic build directory",
       "hidden": true,
