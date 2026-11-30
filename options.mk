@@ -1283,6 +1283,14 @@ ifeq ($(DEBUG_UART),1)
     endif
   endif
 endif
+
+ifneq ($(strip $(DEBUG_RTT)),)
+  CFLAGS+=-DDEBUG_RTT
+  CFLAGS+=-I$(DEBUG_RTT)
+  CFLAGS+=-DPRINTF_ENABLED
+  OBJS+=$(DEBUG_RTT)/RTT/SEGGER_RTT.o
+endif
+
 # Flash erase/write/read test at WOLFBOOT_PARTITION_UPDATE_ADDRESS.
 ifeq ($(TEST_FLASH),1)
   CFLAGS+=-DTEST_FLASH
@@ -2691,6 +2699,10 @@ ifeq ($(ARCH),AARCH64)
   ifneq ($(NO_ARM_ASM),1)
     ifneq (,$(filter %/wolfcrypt/src/chacha.o,$(WOLFCRYPT_OBJS)))
       WOLFCRYPT_OBJS+=$(WOLFBOOT_LIB_WOLFSSL)/wolfcrypt/src/port/arm/armv8-chacha-asm_c.o
+    endif
+    # wc_mldsa.c calls the NEON polynomial routines in this port file.
+    ifneq (,$(filter %/wolfcrypt/src/wc_mldsa.o,$(WOLFCRYPT_OBJS)))
+      WOLFCRYPT_OBJS+=$(WOLFBOOT_LIB_WOLFSSL)/wolfcrypt/src/port/arm/armv8-mldsa-asm_c.o
     endif
   endif
 endif

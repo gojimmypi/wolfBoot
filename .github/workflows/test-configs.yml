@@ -1513,6 +1513,24 @@ jobs:
       config-file: ./config/examples/stm32wb.config
       make-args: WOLFHAL=1 BOARD=stm32wb_nucleo
 
+  # UART_FLASH=1 variant: src/uart_flash.c provides ext_flash_*, so
+  # hal/wolfhal.c must not build its own on a board with no external flash.
+  stm32wb_wolfhal_uart_flash_test:
+    uses: ./.github/workflows/test-build.yml
+    with:
+      arch: arm
+      config-file: ./config/examples/stm32wb.config
+      make-args: WOLFHAL=1 BOARD=stm32wb_nucleo UART_FLASH=1
+
+  # SPI_FLASH=1 variant: ext_flash_* is mapped to src/spi_flash.c in
+  # include/hal.h, so hal/wolfhal.c must not build its own.
+  stm32wb_wolfhal_spi_flash_test:
+    uses: ./.github/workflows/test-build.yml
+    with:
+      arch: arm
+      config-file: ./config/examples/stm32wb.config
+      make-args: WOLFHAL=1 BOARD=stm32wb_nucleo SPI_FLASH=1
+
   stm32wba_wolfhal_test:
     uses: ./.github/workflows/test-build.yml
     with:
@@ -1686,6 +1704,37 @@ jobs:
     with:
       arch: aarch64
       config-file: ./config/examples/versal_vmk180.config
+
+  # Versal Gen 2 (VEK385): OSPI NOR A/B boot (TARGET=versal2)
+  versal2_vek385_test:
+    uses: ./.github/workflows/test-build.yml
+    with:
+      arch: aarch64
+      config-file: ./config/examples/versal2_vek385.config
+      make-args: CROSS_COMPILE=aarch64-linux-gnu-
+
+  versal2_vek385_linux_test:
+    uses: ./.github/workflows/test-build.yml
+    with:
+      arch: aarch64
+      config-file: ./config/examples/versal2_vek385_linux.config
+      make-args: CROSS_COMPILE=aarch64-linux-gnu-
+
+  # STIG flash reads only (no OSPI DMA)
+  versal2_vek385_stig_test:
+    uses: ./.github/workflows/test-build.yml
+    with:
+      arch: aarch64
+      config-file: ./config/examples/versal2_vek385.config
+      make-args: CROSS_COMPILE=aarch64-linux-gnu- WOLFBOOT_OSPI_DMA=0
+
+  # Test app entered at EL1 (el2_to_el1_boot)
+  versal2_vek385_el1_test:
+    uses: ./.github/workflows/test-build.yml
+    with:
+      arch: aarch64
+      config-file: ./config/examples/versal2_vek385.config
+      make-args: CROSS_COMPILE=aarch64-linux-gnu- BOOT_EL1=1
 
   versal_vmk180_highddr_test:
     uses: ./.github/workflows/test-build-aarch64.yml

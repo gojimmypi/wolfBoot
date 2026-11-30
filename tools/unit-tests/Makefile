@@ -22,6 +22,7 @@ WOLFBOOT_LIB_WOLFPSA?=../../lib/wolfPSA
 WOLFBOOT_LIB_WOLFTPM?=../../lib/wolfTPM
 WOLFBOOT_LIB_WOLFHSM?=../../lib/wolfHSM
 WOLFBOOT_LIB_WOLFCOSE?=../../lib/wolfCOSE
+WOLFBOOT_LIB_WOLFHAL?=../../lib/wolfHAL
 
 ifeq ($(wildcard $(WOLFBOOT_LIB_WOLFPSA)),)
 WOLFBOOT_LIB_WOLFPSA=../../../external-libs/wolfPSA
@@ -35,6 +36,9 @@ endif
 ifeq ($(wildcard $(WOLFBOOT_LIB_WOLFCOSE)),)
 WOLFBOOT_LIB_WOLFCOSE=../../../external-libs/wolfCOSE
 endif
+ifeq ($(wildcard $(WOLFBOOT_LIB_WOLFHAL)),)
+WOLFBOOT_LIB_WOLFHAL=../../../external-libs/wolfHAL
+endif
 
 # Convert to absolute paths for standalone usage
 WOLFBOOT_LIB_WOLFSSL:=$(abspath $(WOLFBOOT_LIB_WOLFSSL))
@@ -43,6 +47,7 @@ WOLFBOOT_LIB_WOLFPSA:=$(abspath $(WOLFBOOT_LIB_WOLFPSA))
 WOLFBOOT_LIB_WOLFTPM:=$(abspath $(WOLFBOOT_LIB_WOLFTPM))
 WOLFBOOT_LIB_WOLFHSM:=$(abspath $(WOLFBOOT_LIB_WOLFHSM))
 WOLFBOOT_LIB_WOLFCOSE:=$(abspath $(WOLFBOOT_LIB_WOLFCOSE))
+WOLFBOOT_LIB_WOLFHAL:=$(abspath $(WOLFBOOT_LIB_WOLFHAL))
 
 CFLAGS=-I. -I../../src -I../../include -I$(WOLFBOOT_LIB_WOLFSSL)
 CFLAGS+=-g -ggdb
@@ -173,6 +178,11 @@ TESTS+=unit-imx95-disk
 TESTS+=unit-versal-ext-write
 TESTS+=unit-versal-wdt
 TESTS+=unit-versal-uart-rx
+TESTS+=unit-wolfhal-ext-flash
+TESTS+=unit-wolfhal-ext-flash-intboot
+TESTS+=unit-wolfhal-ext-flash-intswap
+TESTS+=unit-wolfhal-uart-flash
+TESTS+=unit-wolfhal-uart-flash-intflash
 TESTS+=unit-raspi3-uart-rx
 TESTS+=unit-mpfs-wdt
 TESTS+=unit-t10xx-qe-firmware
@@ -259,7 +269,8 @@ endif
 # dependency as the CMake x86_64_efi target). Probe and only add the test
 # when they are installed, so a default "make" stays portable on hosts
 # without them.
-HAVE_GNU_EFI := $(wildcard /usr/include/efi/efi.h)
+GNU_EFI_INCLUDE ?= /usr/include/efi
+HAVE_GNU_EFI := $(wildcard $(GNU_EFI_INCLUDE)/efi.h)
 ENABLE_EFI_TESTS ?= $(if $(HAVE_GNU_EFI),1,0)
 ifeq ($(ENABLE_EFI_TESTS),1)
 TESTS+=unit-efi-x86-open-image
@@ -2083,6 +2094,56 @@ versal_uart_rx_extract.h: ../../hal/versal.c
 unit-versal-uart-rx: unit-versal-uart-rx.c versal_uart_rx_extract.h versal_host.h
 	gcc -o $@ unit-versal-uart-rx.c -DARCH_AARCH64 -DARCH_64BIT $(CFLAGS) $(LDFLAGS)
 
+# unit-wolfhal-ext-flash copies the ext_flash code of hal/wolfhal.c (the
+# partition guard and the ext_flash_* glue) and runs it on a mock wolfHAL
+# flash device. The wolfHAL drivers below it are tested in wolfHAL
+# (lib/wolfHAL/tests).
+wolfhal_ext_flash_extract.h: ../../hal/wolfhal.c
+	sed -n '/^#ifdef EXT_FLASH/,/^#endif \/\* EXT_FLASH/p' $< > $@
+	test -s $@
+
+unit-wolfhal-ext-flash: unit-wolfhal-ext-flash.c wolfhal_ext_flash_extract.h
+	gcc -o $@ unit-wolfhal-ext-flash.c \
+	  $(WOLFBOOT_LIB_WOLFHAL)/src/flash/flash.c \
+	  -I$(WOLFBOOT_LIB_WOLFHAL) $(CFLAGS) $(LDFLAGS)
+
+# The same test for a board with BOOT in internal flash (no PART_BOOT_EXT).
+unit-wolfhal-ext-flash-intboot: unit-wolfhal-ext-flash.c \
+    wolfhal_ext_flash_extract.h
+	gcc -o $@ unit-wolfhal-ext-flash.c \
+	  $(WOLFBOOT_LIB_WOLFHAL)/src/flash/flash.c \
+	  -I$(WOLFBOOT_LIB_WOLFHAL) -DUNIT_BOOT_INTERNAL $(CFLAGS) $(LDFLAGS)
+
+# The same test for a board with SWAP in internal flash (NO_SWAP_EXT=1).
+unit-wolfhal-ext-flash-intswap: unit-wolfhal-ext-flash.c \
+    wolfhal_ext_flash_extract.h
+	gcc -o $@ unit-wolfhal-ext-flash.c \
+	  $(WOLFBOOT_LIB_WOLFHAL)/src/flash/flash.c \
+	  -I$(WOLFBOOT_LIB_WOLFHAL) -DUNIT_SWAP_INTERNAL $(CFLAGS) $(LDFLAGS)
+
+# unit-wolfhal-uart-flash copies uart_write and the internal flash calls
+# of hal/wolfhal.c and runs them on mock wolfHAL devices, as on the
+# VEK385: '\n' sent as "\r\n", no internal flash.
+wolfhal_uart_flash_extract.h: ../../hal/wolfhal.c
+	sed -n -e '/^#ifdef BOARD_FLASH_DEV/,/^#endif \/\* BOARD_FLASH_DEV/p' \
+	  -e '/^#ifdef DEBUG_UART/,/^#endif \/\* DEBUG_UART/p' $< > $@
+	test -s $@
+
+unit-wolfhal-uart-flash: unit-wolfhal-uart-flash.c \
+    wolfhal_uart_flash_extract.h
+	gcc -o $@ unit-wolfhal-uart-flash.c \
+	  $(WOLFBOOT_LIB_WOLFHAL)/src/uart/uart.c \
+	  $(WOLFBOOT_LIB_WOLFHAL)/src/flash/flash.c \
+	  -I$(WOLFBOOT_LIB_WOLFHAL) $(CFLAGS) $(LDFLAGS)
+
+# The same test for a board with internal flash and a plain uart_write.
+unit-wolfhal-uart-flash-intflash: unit-wolfhal-uart-flash.c \
+    wolfhal_uart_flash_extract.h
+	gcc -o $@ unit-wolfhal-uart-flash.c \
+	  $(WOLFBOOT_LIB_WOLFHAL)/src/uart/uart.c \
+	  $(WOLFBOOT_LIB_WOLFHAL)/src/flash/flash.c \
+	  -I$(WOLFBOOT_LIB_WOLFHAL) -DUNIT_INTERNAL_FLASH $(CFLAGS) $(LDFLAGS)
+
 # unit-raspi3-uart-rx runs the real uart_rx() from hal/raspi3.c, the
 # other PL011 console in the tree, against an emulated register block.
 # Its accessors are absolute MMIO pointers, so the function is extracted
@@ -2791,7 +2852,7 @@ unit-t10xx-dts-memac: unit-t10xx-dts-memac.c nxp_t10xx_fixup_extract.h ../../src
 # 16-bit wchar_t is what makes efi_main's L"..." literals valid CHAR16
 # strings under gnu-efi 4.x (CHAR16 = uint16_t).
 unit-efi-x86-open-image: unit-efi-x86-open-image.c ../../hal/x86_64_efi.c
-	gcc -o $@ unit-efi-x86-open-image.c -I/usr/include/efi -I/usr/include/efi/x86_64 -DTARGET_X86_64_EFI -fshort-wchar $(CFLAGS) $(LDFLAGS)
+	gcc -o $@ unit-efi-x86-open-image.c -I$(GNU_EFI_INCLUDE)/.. -I$(GNU_EFI_INCLUDE) -I$(GNU_EFI_INCLUDE)/x86_64 -DTARGET_X86_64_EFI -fshort-wchar $(CFLAGS) $(LDFLAGS)
 
 # NXP HAL tests include hal/<chip>.c directly. SDK headers go in as -isystem
 # so their own 64-bit-host warnings stay out of the test build.
