@@ -1,0 +1,4 @@
+# Generated Visual Studio build outputs for additional CMake configurations.
+# Match configuration directories at any depth within this project only.
+MinSizeRel/
+RelWithDebInfo/

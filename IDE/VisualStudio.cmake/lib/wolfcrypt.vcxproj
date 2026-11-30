@@ -59,7 +59,6 @@
   <PropertyGroup Label="UserMacros">
     <WolfBootSourceDir>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..\..'))</WolfBootSourceDir>
     <WolfBootBuildDir>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..'))</WolfBootBuildDir>
-    <WolfBootCMakeDir Condition="'$(WolfBootCMakeDir)'==''">$(VSInstallDir)Common7\IDE\CommonExtensions\Microsoft\CMake\CMake</WolfBootCMakeDir>
   </PropertyGroup>
   <PropertyGroup>
     <_ProjectFileVersion>10.0.20506.1</_ProjectFileVersion>
@@ -255,63 +254,6 @@
     </Lib>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <CustomBuild Include="$(WolfBootSourceDir)\lib\CMakeLists.txt">
-      <UseUtf8Encoding>Always</UseUtf8Encoding>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Building Custom Rule $(WolfBootSourceDir)\lib\CMakeLists.txt</Message>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">setlocal
-"$(WolfBootCMakeDir)\bin\cmake.exe" "-S$(WolfBootSourceDir)" "-B$(WolfBootBuildDir)" --check-stamp-file "$(MSBuildProjectDirectory)\CMakeFiles\generate.stamp"
-if %errorlevel% neq 0 goto :cmEnd
-:cmEnd
-endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
-:cmErrorLevel
-exit /b %1
-:cmDone
-if %errorlevel% neq 0 goto :VCEnd</Command>
-      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">%(AdditionalInputs)</AdditionalInputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(MSBuildProjectDirectory)\CMakeFiles\generate.stamp</Outputs>
-      <LinkObjects Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</LinkObjects>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Building Custom Rule $(WolfBootSourceDir)\lib\CMakeLists.txt</Message>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">setlocal
-"$(WolfBootCMakeDir)\bin\cmake.exe" "-S$(WolfBootSourceDir)" "-B$(WolfBootBuildDir)" --check-stamp-file "$(MSBuildProjectDirectory)\CMakeFiles\generate.stamp"
-if %errorlevel% neq 0 goto :cmEnd
-:cmEnd
-endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
-:cmErrorLevel
-exit /b %1
-:cmDone
-if %errorlevel% neq 0 goto :VCEnd</Command>
-      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">%(AdditionalInputs)</AdditionalInputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(MSBuildProjectDirectory)\CMakeFiles\generate.stamp</Outputs>
-      <LinkObjects Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</LinkObjects>
-      <Message Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">Building Custom Rule $(WolfBootSourceDir)\lib\CMakeLists.txt</Message>
-      <Command Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">setlocal
-"$(WolfBootCMakeDir)\bin\cmake.exe" "-S$(WolfBootSourceDir)" "-B$(WolfBootBuildDir)" --check-stamp-file "$(MSBuildProjectDirectory)\CMakeFiles\generate.stamp"
-if %errorlevel% neq 0 goto :cmEnd
-:cmEnd
-endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
-:cmErrorLevel
-exit /b %1
-:cmDone
-if %errorlevel% neq 0 goto :VCEnd</Command>
-      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">%(AdditionalInputs)</AdditionalInputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">$(MSBuildProjectDirectory)\CMakeFiles\generate.stamp</Outputs>
-      <LinkObjects Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">false</LinkObjects>
-      <Message Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">Building Custom Rule $(WolfBootSourceDir)\lib\CMakeLists.txt</Message>
-      <Command Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">setlocal
-"$(WolfBootCMakeDir)\bin\cmake.exe" "-S$(WolfBootSourceDir)" "-B$(WolfBootBuildDir)" --check-stamp-file "$(MSBuildProjectDirectory)\CMakeFiles\generate.stamp"
-if %errorlevel% neq 0 goto :cmEnd
-:cmEnd
-endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
-:cmErrorLevel
-exit /b %1
-:cmDone
-if %errorlevel% neq 0 goto :VCEnd</Command>
-      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">%(AdditionalInputs)</AdditionalInputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">$(MSBuildProjectDirectory)\CMakeFiles\generate.stamp</Outputs>
-      <LinkObjects Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">false</LinkObjects>
-    </CustomBuild>
-  </ItemGroup>
-  <ItemGroup>
     <ClCompile Include="$(WolfBootSourceDir)\lib\wolfssl\wolfcrypt\src\sha512.c" />
     <ClCompile Include="$(WolfBootSourceDir)\lib\wolfssl\wolfcrypt\src\ed25519.c" />
     <ClCompile Include="$(WolfBootSourceDir)\lib\wolfssl\wolfcrypt\src\ge_low_mem.c" />
@@ -322,14 +264,6 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     <ClCompile Include="$(WolfBootSourceDir)\lib\wolfssl\wolfcrypt\src\sha256.c" />
   </ItemGroup>
   <ItemGroup />
-  <ItemGroup>
-    <ProjectReference Include="$(WolfBootBuildDir)\ZERO_CHECK.vcxproj">
-      <Project>{21D3AB71-D3A9-3144-8B9F-BB014B77B7E0}</Project>
-      <Name>ZERO_CHECK</Name>
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </ProjectReference>
-  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

@@ -47,3 +47,6 @@ set(WOLFBOOT_TARGET "sim" CACHE STRING "wolfBoot simulator configuration: WOLFBO
 set(CMAKE_CONFIGURATION_TYPES "Debug;Release;MinSizeRel;RelWithDebInfo" CACHE STRING "wolfBoot simulator configuration: CMAKE_CONFIGURATION_TYPES")
 set(CMAKE_VERBOSE_MAKEFILE "FALSE" CACHE BOOL "wolfBoot simulator configuration: CMAKE_VERBOSE_MAKEFILE")
 set(CMAKE_INSTALL_PREFIX "${CMAKE_BINARY_DIR}/sbom-install" CACHE PATH "wolfBoot simulator configuration: CMAKE_INSTALL_PREFIX")
+
+# Explicit project generation must not enable automatic regeneration.
+set(CMAKE_SUPPRESS_REGENERATION ON CACHE BOOL "Disable automatic CMake regeneration")

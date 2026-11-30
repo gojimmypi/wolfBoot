@@ -108,7 +108,7 @@
     </Midl>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <CustomBuild Include="$(MSBuildProjectDirectory)\CMakeFiles\850490803c7da86b8e667c233c75bae4\install-sbom.rule">
+    <CustomBuild Include="$(MSBuildProjectDirectory)\rules\install-sbom.rule">
       <Message Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Installing wolfboot SBOM to $(MSBuildProjectDirectory)\sbom-install\share\doc\wolfboot</Message>
       <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">setlocal
 "$(WolfBootCMakeDir)\bin\cmake.exe" "-DWOLFSSL_COMPLIANCE_TOOLING_INSTALL_DIR=$(MSBuildProjectDirectory)\sbom-install\share\doc\wolfboot" "-DWOLFSSL_COMPLIANCE_TOOLING_SBOM_CDX=$(MSBuildProjectDirectory)\wolfboot-sim-ED25519-SHA256-2.10.0.cdx.json" "-DWOLFSSL_COMPLIANCE_TOOLING_SBOM_SPDX=$(MSBuildProjectDirectory)\wolfboot-sim-ED25519-SHA256-2.10.0.spdx.json" -DWOLFSSL_COMPLIANCE_TOOLING_SBOM_TV= -DWOLFSSL_COMPLIANCE_TOOLING_SBOM_TV_FROM_SPDX=FALSE -DWOLFSSL_COMPLIANCE_TOOLING_SBOM_NAME=wolfboot -DWOLFSSL_COMPLIANCE_TOOLING_SBOM_VERSION= "-DWOLFSSL_COMPLIANCE_TOOLING_SBOM_VERSION_FILE=$(WolfBootSourceDir)\include\wolfboot\version.h" -DWOLFSSL_COMPLIANCE_TOOLING_SBOM_VERSION_MACRO=LIBWOLFBOOT_VERSION_STRING "-DWOLFSSL_COMPLIANCE_TOOLING_SBOM_BINDIR=$(MSBuildProjectDirectory)" -P "$(WolfBootSourceDir)\tools\sbom\build\install-sbom.cmake"
@@ -120,7 +120,7 @@ exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd</Command>
       <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">%(AdditionalInputs)</AdditionalInputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(MSBuildProjectDirectory)\CMakeFiles\install-sbom</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(IntDir)install-sbom.always-run</Outputs>
       <LinkObjects Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</LinkObjects>
       <VerifyInputsAndOutputsExist Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</VerifyInputsAndOutputsExist>
       <Message Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Installing wolfboot SBOM to $(MSBuildProjectDirectory)\sbom-install\share\doc\wolfboot</Message>
@@ -134,7 +134,7 @@ exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd</Command>
       <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">%(AdditionalInputs)</AdditionalInputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(MSBuildProjectDirectory)\CMakeFiles\install-sbom</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(IntDir)install-sbom.always-run</Outputs>
       <LinkObjects Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</LinkObjects>
       <VerifyInputsAndOutputsExist Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</VerifyInputsAndOutputsExist>
       <Message Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">Installing wolfboot SBOM to $(MSBuildProjectDirectory)\sbom-install\share\doc\wolfboot</Message>
@@ -148,7 +148,7 @@ exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd</Command>
       <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">%(AdditionalInputs)</AdditionalInputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">$(MSBuildProjectDirectory)\CMakeFiles\install-sbom</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">$(IntDir)install-sbom.always-run</Outputs>
       <LinkObjects Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">false</LinkObjects>
       <VerifyInputsAndOutputsExist Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">false</VerifyInputsAndOutputsExist>
       <Message Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">Installing wolfboot SBOM to $(MSBuildProjectDirectory)\sbom-install\share\doc\wolfboot</Message>
@@ -162,80 +162,13 @@ exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd</Command>
       <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">%(AdditionalInputs)</AdditionalInputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">$(MSBuildProjectDirectory)\CMakeFiles\install-sbom</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">$(IntDir)install-sbom.always-run</Outputs>
       <LinkObjects Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">false</LinkObjects>
       <VerifyInputsAndOutputsExist Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">false</VerifyInputsAndOutputsExist>
     </CustomBuild>
   </ItemGroup>
-  <ItemGroup>
-    <CustomBuild Include="$(WolfBootSourceDir)\CMakeLists.txt">
-      <UseUtf8Encoding>Always</UseUtf8Encoding>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Building Custom Rule $(WolfBootSourceDir)\CMakeLists.txt</Message>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">setlocal
-"$(WolfBootCMakeDir)\bin\cmake.exe" "-S$(WolfBootSourceDir)" "-B$(MSBuildProjectDirectory)" --check-stamp-file "$(MSBuildProjectDirectory)\CMakeFiles\generate.stamp"
-if %errorlevel% neq 0 goto :cmEnd
-:cmEnd
-endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
-:cmErrorLevel
-exit /b %1
-:cmDone
-if %errorlevel% neq 0 goto :VCEnd</Command>
-      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeCInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeCXXInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeCommonLanguageInclude.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeGenericSystem.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeInitializeConfigs.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeLanguageInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeRCInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeSystemSpecificInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeSystemSpecificInitialize.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Compiler\CMakeCommonCompilerMacros.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Compiler\MSVC-C.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Compiler\MSVC-CXX.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Compiler\MSVC.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\FindPackageHandleStandardArgs.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\FindPackageMessage.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\FindPython\Support.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\FindPython3.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Internal\CMakeCLinkerInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Internal\CMakeCXXLinkerInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Internal\CMakeCommonLinkerInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Linker\MSVC-C.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Linker\MSVC-CXX.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Linker\MSVC.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Linker\Windows-MSVC-C.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Linker\Windows-MSVC-CXX.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Linker\Windows-MSVC.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Windows-Initialize.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Windows-MSVC-C.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Windows-MSVC-CXX.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Windows-MSVC.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Windows.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\WindowsPaths.cmake;$(MSBuildProjectDirectory)\CMakeFiles\4.3.1-msvc1\CMakeCCompiler.cmake;$(MSBuildProjectDirectory)\CMakeFiles\4.3.1-msvc1\CMakeCXXCompiler.cmake;$(MSBuildProjectDirectory)\CMakeFiles\4.3.1-msvc1\CMakeRCCompiler.cmake;$(MSBuildProjectDirectory)\CMakeFiles\4.3.1-msvc1\CMakeSystem.cmake;$(WolfBootSourceDir)\cmake\config_defaults.cmake;$(WolfBootSourceDir)\cmake\current_user.cmake;$(WolfBootSourceDir)\cmake\functions.cmake;$(WolfBootSourceDir)\cmake\sbom.cmake;$(WolfBootSourceDir)\cmake\utils.cmake;$(WolfBootSourceDir)\include\target.h.in;$(WolfBootSourceDir)\tools\sbom\build\sbom.cmake;%(AdditionalInputs)</AdditionalInputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(MSBuildProjectDirectory)\CMakeFiles\generate.stamp</Outputs>
-      <LinkObjects Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</LinkObjects>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Building Custom Rule $(WolfBootSourceDir)\CMakeLists.txt</Message>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">setlocal
-"$(WolfBootCMakeDir)\bin\cmake.exe" "-S$(WolfBootSourceDir)" "-B$(MSBuildProjectDirectory)" --check-stamp-file "$(MSBuildProjectDirectory)\CMakeFiles\generate.stamp"
-if %errorlevel% neq 0 goto :cmEnd
-:cmEnd
-endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
-:cmErrorLevel
-exit /b %1
-:cmDone
-if %errorlevel% neq 0 goto :VCEnd</Command>
-      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeCInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeCXXInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeCommonLanguageInclude.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeGenericSystem.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeInitializeConfigs.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeLanguageInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeRCInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeSystemSpecificInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeSystemSpecificInitialize.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Compiler\CMakeCommonCompilerMacros.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Compiler\MSVC-C.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Compiler\MSVC-CXX.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Compiler\MSVC.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\FindPackageHandleStandardArgs.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\FindPackageMessage.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\FindPython\Support.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\FindPython3.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Internal\CMakeCLinkerInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Internal\CMakeCXXLinkerInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Internal\CMakeCommonLinkerInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Linker\MSVC-C.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Linker\MSVC-CXX.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Linker\MSVC.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Linker\Windows-MSVC-C.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Linker\Windows-MSVC-CXX.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Linker\Windows-MSVC.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Windows-Initialize.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Windows-MSVC-C.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Windows-MSVC-CXX.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Windows-MSVC.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Windows.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\WindowsPaths.cmake;$(MSBuildProjectDirectory)\CMakeFiles\4.3.1-msvc1\CMakeCCompiler.cmake;$(MSBuildProjectDirectory)\CMakeFiles\4.3.1-msvc1\CMakeCXXCompiler.cmake;$(MSBuildProjectDirectory)\CMakeFiles\4.3.1-msvc1\CMakeRCCompiler.cmake;$(MSBuildProjectDirectory)\CMakeFiles\4.3.1-msvc1\CMakeSystem.cmake;$(WolfBootSourceDir)\cmake\config_defaults.cmake;$(WolfBootSourceDir)\cmake\current_user.cmake;$(WolfBootSourceDir)\cmake\functions.cmake;$(WolfBootSourceDir)\cmake\sbom.cmake;$(WolfBootSourceDir)\cmake\utils.cmake;$(WolfBootSourceDir)\include\target.h.in;$(WolfBootSourceDir)\tools\sbom\build\sbom.cmake;%(AdditionalInputs)</AdditionalInputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(MSBuildProjectDirectory)\CMakeFiles\generate.stamp</Outputs>
-      <LinkObjects Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</LinkObjects>
-      <Message Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">Building Custom Rule $(WolfBootSourceDir)\CMakeLists.txt</Message>
-      <Command Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">setlocal
-"$(WolfBootCMakeDir)\bin\cmake.exe" "-S$(WolfBootSourceDir)" "-B$(MSBuildProjectDirectory)" --check-stamp-file "$(MSBuildProjectDirectory)\CMakeFiles\generate.stamp"
-if %errorlevel% neq 0 goto :cmEnd
-:cmEnd
-endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
-:cmErrorLevel
-exit /b %1
-:cmDone
-if %errorlevel% neq 0 goto :VCEnd</Command>
-      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeCInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeCXXInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeCommonLanguageInclude.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeGenericSystem.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeInitializeConfigs.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeLanguageInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeRCInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeSystemSpecificInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeSystemSpecificInitialize.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Compiler\CMakeCommonCompilerMacros.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Compiler\MSVC-C.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Compiler\MSVC-CXX.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Compiler\MSVC.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\FindPackageHandleStandardArgs.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\FindPackageMessage.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\FindPython\Support.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\FindPython3.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Internal\CMakeCLinkerInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Internal\CMakeCXXLinkerInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Internal\CMakeCommonLinkerInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Linker\MSVC-C.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Linker\MSVC-CXX.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Linker\MSVC.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Linker\Windows-MSVC-C.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Linker\Windows-MSVC-CXX.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Linker\Windows-MSVC.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Windows-Initialize.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Windows-MSVC-C.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Windows-MSVC-CXX.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Windows-MSVC.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Windows.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\WindowsPaths.cmake;$(MSBuildProjectDirectory)\CMakeFiles\4.3.1-msvc1\CMakeCCompiler.cmake;$(MSBuildProjectDirectory)\CMakeFiles\4.3.1-msvc1\CMakeCXXCompiler.cmake;$(MSBuildProjectDirectory)\CMakeFiles\4.3.1-msvc1\CMakeRCCompiler.cmake;$(MSBuildProjectDirectory)\CMakeFiles\4.3.1-msvc1\CMakeSystem.cmake;$(WolfBootSourceDir)\cmake\config_defaults.cmake;$(WolfBootSourceDir)\cmake\current_user.cmake;$(WolfBootSourceDir)\cmake\functions.cmake;$(WolfBootSourceDir)\cmake\sbom.cmake;$(WolfBootSourceDir)\cmake\utils.cmake;$(WolfBootSourceDir)\include\target.h.in;$(WolfBootSourceDir)\tools\sbom\build\sbom.cmake;%(AdditionalInputs)</AdditionalInputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">$(MSBuildProjectDirectory)\CMakeFiles\generate.stamp</Outputs>
-      <LinkObjects Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">false</LinkObjects>
-      <Message Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">Building Custom Rule $(WolfBootSourceDir)\CMakeLists.txt</Message>
-      <Command Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">setlocal
-"$(WolfBootCMakeDir)\bin\cmake.exe" "-S$(WolfBootSourceDir)" "-B$(MSBuildProjectDirectory)" --check-stamp-file "$(MSBuildProjectDirectory)\CMakeFiles\generate.stamp"
-if %errorlevel% neq 0 goto :cmEnd
-:cmEnd
-endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
-:cmErrorLevel
-exit /b %1
-:cmDone
-if %errorlevel% neq 0 goto :VCEnd</Command>
-      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeCInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeCXXInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeCommonLanguageInclude.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeGenericSystem.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeInitializeConfigs.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeLanguageInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeRCInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeSystemSpecificInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\CMakeSystemSpecificInitialize.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Compiler\CMakeCommonCompilerMacros.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Compiler\MSVC-C.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Compiler\MSVC-CXX.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Compiler\MSVC.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\FindPackageHandleStandardArgs.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\FindPackageMessage.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\FindPython\Support.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\FindPython3.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Internal\CMakeCLinkerInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Internal\CMakeCXXLinkerInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Internal\CMakeCommonLinkerInformation.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Linker\MSVC-C.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Linker\MSVC-CXX.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Linker\MSVC.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Linker\Windows-MSVC-C.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Linker\Windows-MSVC-CXX.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Linker\Windows-MSVC.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Windows-Initialize.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Windows-MSVC-C.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Windows-MSVC-CXX.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Windows-MSVC.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\Windows.cmake;$(WolfBootCMakeDir)\share\cmake-4.3\Modules\Platform\WindowsPaths.cmake;$(MSBuildProjectDirectory)\CMakeFiles\4.3.1-msvc1\CMakeCCompiler.cmake;$(MSBuildProjectDirectory)\CMakeFiles\4.3.1-msvc1\CMakeCXXCompiler.cmake;$(MSBuildProjectDirectory)\CMakeFiles\4.3.1-msvc1\CMakeRCCompiler.cmake;$(MSBuildProjectDirectory)\CMakeFiles\4.3.1-msvc1\CMakeSystem.cmake;$(WolfBootSourceDir)\cmake\config_defaults.cmake;$(WolfBootSourceDir)\cmake\current_user.cmake;$(WolfBootSourceDir)\cmake\functions.cmake;$(WolfBootSourceDir)\cmake\sbom.cmake;$(WolfBootSourceDir)\cmake\utils.cmake;$(WolfBootSourceDir)\include\target.h.in;$(WolfBootSourceDir)\tools\sbom\build\sbom.cmake;%(AdditionalInputs)</AdditionalInputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">$(MSBuildProjectDirectory)\CMakeFiles\generate.stamp</Outputs>
-      <LinkObjects Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">false</LinkObjects>
-    </CustomBuild>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="$(MSBuildProjectDirectory)\CMakeFiles\install-sbom">
-    </None>
-  </ItemGroup>
   <ItemGroup />
   <ItemGroup>
-    <ProjectReference Include="$(MSBuildProjectDirectory)\ZERO_CHECK.vcxproj">
-      <Project>{21D3AB71-D3A9-3144-8B9F-BB014B77B7E0}</Project>
-      <Name>ZERO_CHECK</Name>
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </ProjectReference>
     <ProjectReference Include="$(MSBuildProjectDirectory)\sbom.vcxproj">
       <Project>{05EF41DA-F3B9-35B0-9018-3FF971DB5995}</Project>
       <Name>sbom</Name>

@@ -78,10 +78,10 @@
 
     /* use values provided on input template parsing */
     #ifndef WOLFBOOT_NSC_ADDRESS
-    #define WOLFBOOT_NSC_ADDRESS              
+    #define WOLFBOOT_NSC_ADDRESS
     #endif
     #ifndef WOLFBOOT_NSC_SIZE
-    #define WOLFBOOT_NSC_SIZE                 
+    #define WOLFBOOT_NSC_SIZE
     #endif
     #ifndef WOLFBOOT_PARTITION_BOOT_ADDRESS
     #define WOLFBOOT_PARTITION_BOOT_ADDRESS   0x08003000
@@ -99,7 +99,7 @@
      * WOLFBOOT_SELF_UPDATE_MONOLITHIC when different from
      * WOLFBOOT_PARTITION_SIZE) */
     #ifndef WOLFBOOT_PARTITION_UPDATE_SIZE
-    
+
     #endif
     #ifndef WOLFBOOT_PARTITION_UPDATE_SIZE
     #define WOLFBOOT_PARTITION_UPDATE_SIZE    WOLFBOOT_PARTITION_SIZE
@@ -111,13 +111,13 @@
         #endif
     #endif
     #ifndef WOLFBOOT_PARTITION_SELF_HEADER_ADDRESS
-    #define WOLFBOOT_PARTITION_SELF_HEADER_ADDRESS 
+    #define WOLFBOOT_PARTITION_SELF_HEADER_ADDRESS
     #endif
     #endif /* WOLFBOOT_SELF_HEADER */
 #endif
 
-#define WOLFBOOT_DTS_BOOT_ADDRESS             
-#define WOLFBOOT_DTS_UPDATE_ADDRESS           
+#define WOLFBOOT_DTS_BOOT_ADDRESS
+#define WOLFBOOT_DTS_UPDATE_ADDRESS
 
 #if defined(WOLFBOOT_FIXED_PARTITIONS) && \
     !defined(WOLFBOOT_PART_USE_ARCH_OFFSET) && !defined(PULL_LINKER_DEFINES)
@@ -253,11 +253,11 @@
 
 #if !defined(WOLFBOOT_NO_LOAD_ADDRESS)
 /* Load address in RAM for staged OS (update_ram only) */
-#define WOLFBOOT_LOAD_ADDRESS                 
+#define WOLFBOOT_LOAD_ADDRESS
 #endif
 
 /* Optional RAM-boot image size cap for targets without partitions */
 
-#define WOLFBOOT_LOAD_DTS_ADDRESS             
+#define WOLFBOOT_LOAD_DTS_ADDRESS
 
 #endif /* !H_TARGETS_TARGET_ */
