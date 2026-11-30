@@ -9,6 +9,7 @@
 	</Configurations>
 	<Folder Name="/files/">
 		<File Path="force-clean.ps1" />
+		<File Path="README.md" />
 		<File Path="target.h" />
 		<File Path="wolfboot-sbom-srcs.txt" />
 	</Folder>
