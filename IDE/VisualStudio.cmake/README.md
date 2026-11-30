@@ -94,3 +94,40 @@ Git diff. Repeat from a separate fresh clone, including a clone path with
 spaces. Verify all four configurations and the key generation and SBOM
 outputs separately. The current update was statically checked, not built
 with Windows MSBuild.
+
+## Native Windows end-to-end secure boot
+
+After building the maintained solution, run the following from
+`IDE/VisualStudio.cmake` in Developer PowerShell for Visual Studio 2026
+with native Windows Python and CMake on PATH:
+
+```powershell
+python .\test-secure-boot.py --configuration Debug
+```
+
+Omit `--configuration` to test all four x64 configurations. The script
+uses the existing `keygen.exe` and `sign.exe` in each configuration's
+output directory; build those outputs first. It generates a disposable
+ED25519 key and keystore with that keygen executable, then uses the
+`vs2026` CMake preset with `BUILD_IMAGE=ON` in a separate temporary binary
+directory to build `image.exe` and `wolfboot_sim.exe`. The maintained
+solution is not regenerated. The test driver is the existing
+`tools/unit-tests/test-sim-app.py`, with the maintained signing and
+key-generation executables, disposable key, and scratch bootloader.
+
+The test requires successful application execution, authenticated boot,
+update and rollback, rejection of corrupted and wrong-key images,
+argument forwarding, interrupted-update recovery, and PE handling.
+Missing test completion markers are failures even if the driver returns
+zero. Temporary build directories and test keys are removed when the
+script exits normally or handles a test failure. Logs are retained under
+Windows TEMP, outside the repository; their location is printed.
+The script also checks that the maintained projects, target header,
+keystore and signing key have not changed.
+
+This supplements `test-visualstudio.ps1`; it does not replace it. The
+bootloader and application are currently built by CMake in the scratch
+directory, not by the maintained solution. This tests the maintained
+key tools and the native simulator source build, not the exact static
+libraries produced by the maintained solution. Native Windows runtime
+validation of this wrapper is required before declaring a pass.
