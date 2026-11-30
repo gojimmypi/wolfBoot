@@ -56,29 +56,33 @@
   <ImportGroup Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
-  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Label="UserMacros">
+    <WolfBootSourceDir>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..\..'))</WolfBootSourceDir>
+    <WolfBootBuildDir>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..'))</WolfBootBuildDir>
+    <WolfBootCMakeDir Condition="'$(WolfBootCMakeDir)'==''">$(VSInstallDir)Common7\IDE\CommonExtensions\Microsoft\CMake\CMake</WolfBootCMakeDir>
+  </PropertyGroup>
   <PropertyGroup>
     <_ProjectFileVersion>10.0.20506.1</_ProjectFileVersion>
-    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">C:\workspace\wolfBoot-gojimmypi\IDE\VisualStudio.cmake\lib\Debug\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(MSBuildProjectDirectory)\Debug\</OutDir>
     <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">wolfcrypt.dir\Debug\</IntDir>
     <TargetName Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">wolfcrypt</TargetName>
     <TargetExt Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">.lib</TargetExt>
-    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">C:\workspace\wolfBoot-gojimmypi\IDE\VisualStudio.cmake\lib\Release\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(MSBuildProjectDirectory)\Release\</OutDir>
     <IntDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">wolfcrypt.dir\Release\</IntDir>
     <TargetName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">wolfcrypt</TargetName>
     <TargetExt Condition="'$(Configuration)|$(Platform)'=='Release|x64'">.lib</TargetExt>
-    <OutDir Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">C:\workspace\wolfBoot-gojimmypi\IDE\VisualStudio.cmake\lib\MinSizeRel\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">$(MSBuildProjectDirectory)\MinSizeRel\</OutDir>
     <IntDir Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">wolfcrypt.dir\MinSizeRel\</IntDir>
     <TargetName Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">wolfcrypt</TargetName>
     <TargetExt Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">.lib</TargetExt>
-    <OutDir Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">C:\workspace\wolfBoot-gojimmypi\IDE\VisualStudio.cmake\lib\RelWithDebInfo\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">$(MSBuildProjectDirectory)\RelWithDebInfo\</OutDir>
     <IntDir Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">wolfcrypt.dir\RelWithDebInfo\</IntDir>
     <TargetName Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">wolfcrypt</TargetName>
     <TargetExt Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">.lib</TargetExt>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\workspace\wolfBoot-gojimmypi\IDE\VisualStudio.cmake;C:\workspace\wolfBoot-gojimmypi\include;C:\workspace\wolfBoot-gojimmypi\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(WolfBootBuildDir);$(WolfBootSourceDir)\include;$(WolfBootSourceDir)\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
       <BufferSecurityCheck></BufferSecurityCheck>
@@ -105,10 +109,10 @@
     </ClCompile>
     <ResourceCompile>
       <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_DEBUG;_WINDOWS;WOLFSSL_USER_SETTINGS;WOLFBOOT_SIGN_ED25519;WOLFBOOT_HASH_SHA256;__WOLFBOOT;ARCH_FLASH_OFFSET=0x0;WOLFBOOT_ORIGIN=0x0;BOOTLOADER_PARTITION_SIZE=0x8003000;IMAGE_HEADER_SIZE=256;NVM_FLASH_WRITEONCE;WOLFBOOT_VERSION=1;TARGET_sim;ARCH_SIM;WOLFBOOT_USE_STDLIBC;NOMINMAX;_CRT_DECLARE_NONSTDC_NAMES=0;WIN32_LEAN_AND_MEAN;CMAKE_INTDIR=\"Debug\"</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>C:\workspace\wolfBoot-gojimmypi\IDE\VisualStudio.cmake;C:\workspace\wolfBoot-gojimmypi\include;C:\workspace\wolfBoot-gojimmypi\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(WolfBootBuildDir);$(WolfBootSourceDir)\include;$(WolfBootSourceDir)\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
-      <AdditionalIncludeDirectories>C:\workspace\wolfBoot-gojimmypi\IDE\VisualStudio.cmake;C:\workspace\wolfBoot-gojimmypi\include;C:\workspace\wolfBoot-gojimmypi\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(WolfBootBuildDir);$(WolfBootSourceDir)\include;$(WolfBootSourceDir)\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
@@ -121,7 +125,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\workspace\wolfBoot-gojimmypi\IDE\VisualStudio.cmake;C:\workspace\wolfBoot-gojimmypi\include;C:\workspace\wolfBoot-gojimmypi\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(WolfBootBuildDir);$(WolfBootSourceDir)\include;$(WolfBootSourceDir)\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
       <BasicRuntimeChecks>Default</BasicRuntimeChecks>
       <BufferSecurityCheck></BufferSecurityCheck>
@@ -149,10 +153,10 @@
     </ClCompile>
     <ResourceCompile>
       <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;WOLFSSL_USER_SETTINGS;WOLFBOOT_SIGN_ED25519;WOLFBOOT_HASH_SHA256;__WOLFBOOT;ARCH_FLASH_OFFSET=0x0;WOLFBOOT_ORIGIN=0x0;BOOTLOADER_PARTITION_SIZE=0x8003000;IMAGE_HEADER_SIZE=256;NVM_FLASH_WRITEONCE;WOLFBOOT_VERSION=1;TARGET_sim;ARCH_SIM;WOLFBOOT_USE_STDLIBC;NOMINMAX;_CRT_DECLARE_NONSTDC_NAMES=0;WIN32_LEAN_AND_MEAN;CMAKE_INTDIR=\"Release\"</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>C:\workspace\wolfBoot-gojimmypi\IDE\VisualStudio.cmake;C:\workspace\wolfBoot-gojimmypi\include;C:\workspace\wolfBoot-gojimmypi\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(WolfBootBuildDir);$(WolfBootSourceDir)\include;$(WolfBootSourceDir)\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
-      <AdditionalIncludeDirectories>C:\workspace\wolfBoot-gojimmypi\IDE\VisualStudio.cmake;C:\workspace\wolfBoot-gojimmypi\include;C:\workspace\wolfBoot-gojimmypi\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(WolfBootBuildDir);$(WolfBootSourceDir)\include;$(WolfBootSourceDir)\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
@@ -165,7 +169,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\workspace\wolfBoot-gojimmypi\IDE\VisualStudio.cmake;C:\workspace\wolfBoot-gojimmypi\include;C:\workspace\wolfBoot-gojimmypi\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(WolfBootBuildDir);$(WolfBootSourceDir)\include;$(WolfBootSourceDir)\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
       <BasicRuntimeChecks>Default</BasicRuntimeChecks>
       <BufferSecurityCheck></BufferSecurityCheck>
@@ -193,10 +197,10 @@
     </ClCompile>
     <ResourceCompile>
       <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;WOLFSSL_USER_SETTINGS;WOLFBOOT_SIGN_ED25519;WOLFBOOT_HASH_SHA256;__WOLFBOOT;ARCH_FLASH_OFFSET=0x0;WOLFBOOT_ORIGIN=0x0;BOOTLOADER_PARTITION_SIZE=0x8003000;IMAGE_HEADER_SIZE=256;NVM_FLASH_WRITEONCE;WOLFBOOT_VERSION=1;TARGET_sim;ARCH_SIM;WOLFBOOT_USE_STDLIBC;NOMINMAX;_CRT_DECLARE_NONSTDC_NAMES=0;WIN32_LEAN_AND_MEAN;CMAKE_INTDIR=\"MinSizeRel\"</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>C:\workspace\wolfBoot-gojimmypi\IDE\VisualStudio.cmake;C:\workspace\wolfBoot-gojimmypi\include;C:\workspace\wolfBoot-gojimmypi\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(WolfBootBuildDir);$(WolfBootSourceDir)\include;$(WolfBootSourceDir)\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
-      <AdditionalIncludeDirectories>C:\workspace\wolfBoot-gojimmypi\IDE\VisualStudio.cmake;C:\workspace\wolfBoot-gojimmypi\include;C:\workspace\wolfBoot-gojimmypi\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(WolfBootBuildDir);$(WolfBootSourceDir)\include;$(WolfBootSourceDir)\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
@@ -209,7 +213,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\workspace\wolfBoot-gojimmypi\IDE\VisualStudio.cmake;C:\workspace\wolfBoot-gojimmypi\include;C:\workspace\wolfBoot-gojimmypi\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(WolfBootBuildDir);$(WolfBootSourceDir)\include;$(WolfBootSourceDir)\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
       <BasicRuntimeChecks>Default</BasicRuntimeChecks>
       <BufferSecurityCheck></BufferSecurityCheck>
@@ -236,10 +240,10 @@
     </ClCompile>
     <ResourceCompile>
       <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;WOLFSSL_USER_SETTINGS;WOLFBOOT_SIGN_ED25519;WOLFBOOT_HASH_SHA256;__WOLFBOOT;ARCH_FLASH_OFFSET=0x0;WOLFBOOT_ORIGIN=0x0;BOOTLOADER_PARTITION_SIZE=0x8003000;IMAGE_HEADER_SIZE=256;NVM_FLASH_WRITEONCE;WOLFBOOT_VERSION=1;TARGET_sim;ARCH_SIM;WOLFBOOT_USE_STDLIBC;NOMINMAX;_CRT_DECLARE_NONSTDC_NAMES=0;WIN32_LEAN_AND_MEAN;CMAKE_INTDIR=\"RelWithDebInfo\"</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>C:\workspace\wolfBoot-gojimmypi\IDE\VisualStudio.cmake;C:\workspace\wolfBoot-gojimmypi\include;C:\workspace\wolfBoot-gojimmypi\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(WolfBootBuildDir);$(WolfBootSourceDir)\include;$(WolfBootSourceDir)\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
-      <AdditionalIncludeDirectories>C:\workspace\wolfBoot-gojimmypi\IDE\VisualStudio.cmake;C:\workspace\wolfBoot-gojimmypi\include;C:\workspace\wolfBoot-gojimmypi\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(WolfBootBuildDir);$(WolfBootSourceDir)\include;$(WolfBootSourceDir)\lib\wolfssl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
@@ -251,11 +255,11 @@
     </Lib>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <CustomBuild Include="C:\workspace\wolfBoot-gojimmypi\lib\CMakeLists.txt">
+    <CustomBuild Include="$(WolfBootSourceDir)\lib\CMakeLists.txt">
       <UseUtf8Encoding>Always</UseUtf8Encoding>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Building Custom Rule C:/workspace/wolfBoot-gojimmypi/lib/CMakeLists.txt</Message>
+      <Message Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Building Custom Rule $(WolfBootSourceDir)\lib\CMakeLists.txt</Message>
       <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">setlocal
-"C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -SC:/workspace/wolfBoot-gojimmypi -BC:/workspace/wolfBoot-gojimmypi/IDE/VisualStudio.cmake --check-stamp-file C:/workspace/wolfBoot-gojimmypi/IDE/VisualStudio.cmake/lib/CMakeFiles/generate.stamp
+"$(WolfBootCMakeDir)\bin\cmake.exe" "-S$(WolfBootSourceDir)" "-B$(WolfBootBuildDir)" --check-stamp-file "$(MSBuildProjectDirectory)\CMakeFiles\generate.stamp"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
@@ -264,11 +268,11 @@ exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd</Command>
       <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">%(AdditionalInputs)</AdditionalInputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">C:\workspace\wolfBoot-gojimmypi\IDE\VisualStudio.cmake\lib\CMakeFiles\generate.stamp</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(MSBuildProjectDirectory)\CMakeFiles\generate.stamp</Outputs>
       <LinkObjects Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</LinkObjects>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Building Custom Rule C:/workspace/wolfBoot-gojimmypi/lib/CMakeLists.txt</Message>
+      <Message Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Building Custom Rule $(WolfBootSourceDir)\lib\CMakeLists.txt</Message>
       <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">setlocal
-"C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -SC:/workspace/wolfBoot-gojimmypi -BC:/workspace/wolfBoot-gojimmypi/IDE/VisualStudio.cmake --check-stamp-file C:/workspace/wolfBoot-gojimmypi/IDE/VisualStudio.cmake/lib/CMakeFiles/generate.stamp
+"$(WolfBootCMakeDir)\bin\cmake.exe" "-S$(WolfBootSourceDir)" "-B$(WolfBootBuildDir)" --check-stamp-file "$(MSBuildProjectDirectory)\CMakeFiles\generate.stamp"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
@@ -277,11 +281,11 @@ exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd</Command>
       <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">%(AdditionalInputs)</AdditionalInputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">C:\workspace\wolfBoot-gojimmypi\IDE\VisualStudio.cmake\lib\CMakeFiles\generate.stamp</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(MSBuildProjectDirectory)\CMakeFiles\generate.stamp</Outputs>
       <LinkObjects Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</LinkObjects>
-      <Message Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">Building Custom Rule C:/workspace/wolfBoot-gojimmypi/lib/CMakeLists.txt</Message>
+      <Message Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">Building Custom Rule $(WolfBootSourceDir)\lib\CMakeLists.txt</Message>
       <Command Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">setlocal
-"C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -SC:/workspace/wolfBoot-gojimmypi -BC:/workspace/wolfBoot-gojimmypi/IDE/VisualStudio.cmake --check-stamp-file C:/workspace/wolfBoot-gojimmypi/IDE/VisualStudio.cmake/lib/CMakeFiles/generate.stamp
+"$(WolfBootCMakeDir)\bin\cmake.exe" "-S$(WolfBootSourceDir)" "-B$(WolfBootBuildDir)" --check-stamp-file "$(MSBuildProjectDirectory)\CMakeFiles\generate.stamp"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
@@ -290,11 +294,11 @@ exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd</Command>
       <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">%(AdditionalInputs)</AdditionalInputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">C:\workspace\wolfBoot-gojimmypi\IDE\VisualStudio.cmake\lib\CMakeFiles\generate.stamp</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">$(MSBuildProjectDirectory)\CMakeFiles\generate.stamp</Outputs>
       <LinkObjects Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">false</LinkObjects>
-      <Message Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">Building Custom Rule C:/workspace/wolfBoot-gojimmypi/lib/CMakeLists.txt</Message>
+      <Message Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">Building Custom Rule $(WolfBootSourceDir)\lib\CMakeLists.txt</Message>
       <Command Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">setlocal
-"C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -SC:/workspace/wolfBoot-gojimmypi -BC:/workspace/wolfBoot-gojimmypi/IDE/VisualStudio.cmake --check-stamp-file C:/workspace/wolfBoot-gojimmypi/IDE/VisualStudio.cmake/lib/CMakeFiles/generate.stamp
+"$(WolfBootCMakeDir)\bin\cmake.exe" "-S$(WolfBootSourceDir)" "-B$(WolfBootBuildDir)" --check-stamp-file "$(MSBuildProjectDirectory)\CMakeFiles\generate.stamp"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
@@ -303,23 +307,23 @@ exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd</Command>
       <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">%(AdditionalInputs)</AdditionalInputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">C:\workspace\wolfBoot-gojimmypi\IDE\VisualStudio.cmake\lib\CMakeFiles\generate.stamp</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">$(MSBuildProjectDirectory)\CMakeFiles\generate.stamp</Outputs>
       <LinkObjects Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">false</LinkObjects>
     </CustomBuild>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="C:\workspace\wolfBoot-gojimmypi\lib\wolfssl\wolfcrypt\src\sha512.c" />
-    <ClCompile Include="C:\workspace\wolfBoot-gojimmypi\lib\wolfssl\wolfcrypt\src\ed25519.c" />
-    <ClCompile Include="C:\workspace\wolfBoot-gojimmypi\lib\wolfssl\wolfcrypt\src\ge_low_mem.c" />
-    <ClCompile Include="C:\workspace\wolfBoot-gojimmypi\lib\wolfssl\wolfcrypt\src\hash.c" />
-    <ClCompile Include="C:\workspace\wolfBoot-gojimmypi\lib\wolfssl\wolfcrypt\src\wolfmath.c" />
-    <ClCompile Include="C:\workspace\wolfBoot-gojimmypi\lib\wolfssl\wolfcrypt\src\wc_port.c" />
-    <ClCompile Include="C:\workspace\wolfBoot-gojimmypi\lib\wolfssl\wolfcrypt\src\fe_low_mem.c" />
-    <ClCompile Include="C:\workspace\wolfBoot-gojimmypi\lib\wolfssl\wolfcrypt\src\sha256.c" />
+    <ClCompile Include="$(WolfBootSourceDir)\lib\wolfssl\wolfcrypt\src\sha512.c" />
+    <ClCompile Include="$(WolfBootSourceDir)\lib\wolfssl\wolfcrypt\src\ed25519.c" />
+    <ClCompile Include="$(WolfBootSourceDir)\lib\wolfssl\wolfcrypt\src\ge_low_mem.c" />
+    <ClCompile Include="$(WolfBootSourceDir)\lib\wolfssl\wolfcrypt\src\hash.c" />
+    <ClCompile Include="$(WolfBootSourceDir)\lib\wolfssl\wolfcrypt\src\wolfmath.c" />
+    <ClCompile Include="$(WolfBootSourceDir)\lib\wolfssl\wolfcrypt\src\wc_port.c" />
+    <ClCompile Include="$(WolfBootSourceDir)\lib\wolfssl\wolfcrypt\src\fe_low_mem.c" />
+    <ClCompile Include="$(WolfBootSourceDir)\lib\wolfssl\wolfcrypt\src\sha256.c" />
   </ItemGroup>
   <ItemGroup />
   <ItemGroup>
-    <ProjectReference Include="C:\workspace\wolfBoot-gojimmypi\IDE\VisualStudio.cmake\ZERO_CHECK.vcxproj">
+    <ProjectReference Include="$(WolfBootBuildDir)\ZERO_CHECK.vcxproj">
       <Project>{21D3AB71-D3A9-3144-8B9F-BB014B77B7E0}</Project>
       <Name>ZERO_CHECK</Name>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>

@@ -1,8 +1,8 @@
-# Install script for directory: C:/workspace/wolfBoot-gojimmypi
+# Install script for the wolfBoot repository root
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
-  set(CMAKE_INSTALL_PREFIX "C:/workspace/wolfBoot-gojimmypi/IDE/VisualStudio.cmake/sbom-install")
+  set(CMAKE_INSTALL_PREFIX "${CMAKE_CURRENT_LIST_DIR}/sbom-install")
 endif()
 string(REGEX REPLACE "/$" "" CMAKE_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}")
 
@@ -34,13 +34,13 @@ endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("C:/workspace/wolfBoot-gojimmypi/IDE/VisualStudio.cmake/lib/cmake_install.cmake")
+  include("${CMAKE_CURRENT_LIST_DIR}/lib/cmake_install.cmake")
 endif()
 
 string(REPLACE ";" "\n" CMAKE_INSTALL_MANIFEST_CONTENT
        "${CMAKE_INSTALL_MANIFEST_FILES}")
 if(CMAKE_INSTALL_LOCAL_ONLY)
-  file(WRITE "C:/workspace/wolfBoot-gojimmypi/IDE/VisualStudio.cmake/install_local_manifest.txt"
+  file(WRITE "${CMAKE_CURRENT_LIST_DIR}/install_local_manifest.txt"
      "${CMAKE_INSTALL_MANIFEST_CONTENT}")
 endif()
 if(CMAKE_INSTALL_COMPONENT)
@@ -56,6 +56,6 @@ else()
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
-  file(WRITE "C:/workspace/wolfBoot-gojimmypi/IDE/VisualStudio.cmake/${CMAKE_INSTALL_MANIFEST}"
+  file(WRITE "${CMAKE_CURRENT_LIST_DIR}/${CMAKE_INSTALL_MANIFEST}"
      "${CMAKE_INSTALL_MANIFEST_CONTENT}")
 endif()

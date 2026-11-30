@@ -1,8 +1,9 @@
-# Install script for directory: C:/workspace/wolfBoot-gojimmypi/lib
+# Install script for the repository lib directory
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
-  set(CMAKE_INSTALL_PREFIX "C:/workspace/wolfBoot-gojimmypi/IDE/VisualStudio.cmake/sbom-install")
+  get_filename_component(CMAKE_INSTALL_PREFIX
+    "${CMAKE_CURRENT_LIST_DIR}/../sbom-install" ABSOLUTE)
 endif()
 string(REGEX REPLACE "/$" "" CMAKE_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}")
 
@@ -35,6 +36,6 @@ endif()
 string(REPLACE ";" "\n" CMAKE_INSTALL_MANIFEST_CONTENT
        "${CMAKE_INSTALL_MANIFEST_FILES}")
 if(CMAKE_INSTALL_LOCAL_ONLY)
-  file(WRITE "C:/workspace/wolfBoot-gojimmypi/IDE/VisualStudio.cmake/lib/install_local_manifest.txt"
+  file(WRITE "${CMAKE_CURRENT_LIST_DIR}/install_local_manifest.txt"
      "${CMAKE_INSTALL_MANIFEST_CONTENT}")
 endif()
